@@ -29,7 +29,7 @@ interface ScreenDimensions {
 
 export default function Desktop() {
   const { windows, openWindow, updateWindow, focusWindow } = useDesktop();
-  const { skipWelcome, isFirstVisit, isInitialized, phase } = useSystemBoot();
+  const { skipWelcome, isInitialized, phase } = useSystemBoot();
   const welcomeOpenedRef = useRef(false);
   const [screenDimensions, setScreenDimensions] = useState<ScreenDimensions>({
     width: 1920,
@@ -44,14 +44,16 @@ export default function Desktop() {
     // Wait for state to be initialized from localStorage AND we're at DESKTOP phase
     if (!isInitialized || phase !== 'DESKTOP') return;
     
-    if (!welcomeOpenedRef.current && !skipWelcome) {
+    if (welcomeOpenedRef.current) return;
+    const view = new URLSearchParams(window.location.search).get('view');
+    const portfolioViews = ['overview', 'work', 'focus', 'background', 'contact'];
+    const requestedView = view && portfolioViews.includes(view) ? view : null;
+    if (!skipWelcome && !requestedView) {
       welcomeOpenedRef.current = true;
-      // Use requestAnimationFrame + timeout for reliable timing after context is ready
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          openWindow('welcome', 'Welcome');
-        }, 600);
-      });
+      requestAnimationFrame(() => openWindow('welcome', 'Welcome'));
+    } else if (requestedView) {
+      welcomeOpenedRef.current = true;
+      requestAnimationFrame(() => openWindow('portfolio', 'Portfolio', { initialTab: requestedView }));
     }
   }, [skipWelcome, isInitialized, phase, openWindow]);
 

@@ -377,13 +377,13 @@ export default function Files() {
                     return <button key={key} type="button" onClick={() => setSelectedKey(key)} onDoubleClick={() => openItem(item)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); openItem(item); } }} aria-pressed={selected} className={cx('flex min-h-28 min-w-0 flex-col items-start justify-between rounded-xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent', selected ? 'border-accent bg-accent-soft' : 'border-transparent hover:border-color hover:bg-surface-muted')}>
                       <Icon size={28} className={className} aria-hidden="true" />
                       <span className="mt-3 w-full truncate text-sm font-medium text-primary" title={item.name}>{item.name}</span>
-                      <span className="mt-1 text-[11px] text-muted">{item.type === 'folder' ? `${item.children?.length ?? 0} items` : getTypeLabel(item)}</span>
+                      <span className="mt-1 text-xs text-muted">{item.type === 'folder' ? `${item.children?.length ?? 0} items` : getTypeLabel(item)}</span>
                     </button>;
                   })}
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-color">
-                  <div className="grid min-w-[410px] grid-cols-[minmax(0,1fr)_76px_110px] gap-2 border-b border-color px-3 py-2 text-[11px] font-medium text-muted"><span>Name</span><span>Size</span><span>Type</span></div>
+                  <div className="grid min-w-[410px] grid-cols-[minmax(0,1fr)_76px_110px] gap-2 border-b border-color px-3 py-2 text-xs font-medium text-muted"><span>Name</span><span>Size</span><span>Type</span></div>
                   {filteredItems.map((item) => {
                     const { icon: Icon, className } = getNodeIcon(item);
                     const key = nodePath(pathStack, item);
@@ -398,7 +398,7 @@ export default function Files() {
 
             <aside key={savedFileRevision} className="hidden w-60 shrink-0 flex-col border-l border-color bg-surface-muted p-4 md:flex" aria-label="File preview">
               {selectedNode ? <>
-                <div className="flex min-h-7 items-center justify-between gap-2"><span className="truncate text-xs font-semibold text-primary" title={selectedNode.name}>{selectedNode.name}</span><span className="shrink-0 text-[10px] text-muted">{getTypeLabel(selectedNode)}</span></div>
+                <div className="flex min-h-7 items-center justify-between gap-2"><span className="truncate text-xs font-semibold text-primary" title={selectedNode.name}>{selectedNode.name}</span><span className="shrink-0 text-xs text-muted">{getTypeLabel(selectedNode)}</span></div>
                 {selectedNode.type === 'folder' ? <div className="grid flex-1 place-content-center text-center"><Folder size={30} className="mx-auto text-amber-500" /><p className="mt-3 text-sm font-medium text-primary">{selectedNode.children?.length ?? 0} items</p><button type="button" onClick={() => openItem(selectedNode)} className="mt-3 text-xs font-semibold text-accent hover:underline">Open folder</button></div>
                   : selectedNode.imageUrl ? <div className="mt-4 flex-1 overflow-auto"><a href={selectedNode.imageUrl} target="_blank" rel="noreferrer" aria-label={`Open full image ${selectedNode.name}`}><img src={selectedNode.imageUrl} alt={selectedNode.imageAlt ?? `${selectedNode.name} preview`} className="max-h-56 w-full rounded-lg border border-color bg-surface object-contain" /></a></div>
                     : selectedNode.extension === 'url' ? <div className="mt-4 grid flex-1 place-content-center text-center"><ExternalLink size={24} className="mx-auto text-accent" /><p className="mt-3 break-all text-xs text-secondary">{selectedNode.externalUrl}</p><button type="button" onClick={() => openItem(selectedNode)} className="mt-3 text-xs font-semibold text-accent hover:underline">Open link</button></div>

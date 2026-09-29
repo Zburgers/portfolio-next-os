@@ -1,10 +1,30 @@
 import 'server-only';
 
+import { projects } from '@/lib/projects';
+import { extractRepoFromUrl } from '@/lib/github-url';
+
 export { extractRepoFromUrl } from '@/lib/github-url';
 
 const GITHUB_API_BASE = 'https://api.github.com';
 const GITHUB_REVALIDATE_SECONDS = 30;
 const FILE_PREVIEW_LIMIT = 250_000;
+const portfolioRepositories = new Map(
+  projects.flatMap(({ githubUrl }) => {
+    const repository = githubUrl ? extractRepoFromUrl(githubUrl) : null;
+    return repository ? [[repository.toLowerCase(), repository] as const] : [];
+  }),
+);
+export const portfolioGitHubOwner = [...portfolioRepositories.values()][0]?.split('/')[0] ?? '';
+
+export function getAllowedPortfolioRepo(repository: string): string | null {
+  return portfolioRepositories.get(repository.toLowerCase()) ?? null;
+}
+
+function requirePortfolioRepo(repository: string): string {
+  const allowed = getAllowedPortfolioRepo(repository);
+  if (!allowed) throw new GitHubApiError(404, 'Repository is not in this portfolio.');
+  return allowed;
+}
 
 export interface GitHubFileContent {
   name: string;
@@ -74,6 +94,7 @@ export function isSafeGitHubPath(path: string): boolean {
 }
 
 export async function fetchRepoFileContent(repo: string, path: string, branch?: string): Promise<GitHubFileContent | null> {
+  repo = requirePortfolioRepo(repo);
   if (!isSafeGitHubPath(path)) return null;
   const repository = await fetchGitHubJson<{ private?: boolean }>(`/repos/${repo}`);
   if (repository.private !== false) throw new GitHubApiError(404, 'Public repository not found.');
@@ -109,6 +130,7 @@ export async function fetchRepoFileContent(repo: string, path: string, branch?: 
 }
 
 export async function fetchRepoTree(repo: string, branch?: string): Promise<GitHubRepositoryTree> {
+  repo = requirePortfolioRepo(repo);
   const repoData = await fetchGitHubJson<{ full_name?: string; default_branch?: string; private?: boolean }>(`/repos/${repo}`);
   if (repoData.private !== false) throw new GitHubApiError(404, 'Public repository not found.');
   const defaultBranch = repoData.default_branch;

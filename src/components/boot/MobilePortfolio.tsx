@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { profile } from '@/lib/profile';
 import { projects } from '@/lib/projects';
@@ -14,6 +15,7 @@ export default function MobilePortfolio() {
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
+        <a className="mobile-desktop-link" href="/?mode=os">Open workstation <ArrowUpRight size={14} aria-hidden="true" /></a>
       </header>
 
       <main id="top" className="mobile-main">
@@ -38,7 +40,7 @@ export default function MobilePortfolio() {
             {projects.map((project, index) => (
               <article className="mobile-project" key={project.name}>
                 <div className="mobile-project-top"><span>0{index + 1}</span><span>{project.category}</span></div>
-                {project.image && <img className="mobile-project-image" src={project.image} alt={project.imageAlt ?? `${project.name} project preview`} loading="lazy" />}
+                {project.image && <Image className="mobile-project-image" src={project.image} alt={project.imageAlt ?? `${project.name} project preview`} width={1200} height={675} sizes="(max-width: 760px) 100vw, 720px" loading="lazy" unoptimized={project.image.endsWith('.gif')} />}
                 <h3>{project.name}</h3>
                 <p>{project.description}</p>
                 <ul aria-label={`${project.name} technologies`}>

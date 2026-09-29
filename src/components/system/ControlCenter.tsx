@@ -1,8 +1,9 @@
 'use client';
 
-import { Monitor, Moon, Settings, Sun, SunMoon, Wifi, WifiOff } from 'lucide-react';
+import { Monitor, Moon, Power, Settings, Sun, SunMoon, Wifi, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useDesktop } from '@/context/DesktopContext';
+import { useSystemBoot } from '@/context/SystemBootContext';
 
 interface ControlCenterProps {
   isVisible: boolean;
@@ -10,6 +11,7 @@ interface ControlCenterProps {
 
 export default function ControlCenter({ isVisible }: ControlCenterProps) {
   const { closePanels, openWindow, theme, setTheme } = useDesktop();
+  const { replayFullBoot } = useSystemBoot();
   const [online, setOnline] = useState(true);
 
   useEffect(() => {
@@ -70,6 +72,9 @@ export default function ControlCenter({ isVisible }: ControlCenterProps) {
             <Settings size={16} aria-hidden="true" /> Settings
           </button>
         </div>
+        <button type="button" onClick={() => { closePanels(); replayFullBoot(); }} className="quick-settings-action mt-2 w-full">
+          <Power size={16} aria-hidden="true" /> Replay full boot
+        </button>
       </section>
     </>
   );

@@ -20,6 +20,7 @@ const plexMono = IBM_Plex_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-next-os.vercel.app";
 const siteTitle = `${profile.name} — ${profile.title}`;
 const description = `${profile.name} is a ${profile.title} in ${profile.location}. ${profile.summary}`;
+const socialImage = new URL('/opengraph-image', siteUrl).toString();
 
 export const metadata: Metadata = {
   title: {
@@ -35,11 +36,13 @@ export const metadata: Metadata = {
     siteName: "Nakshatra Kundlas",
     title: siteTitle,
     description,
+    images: [{ url: socialImage, width: 1200, height: 630, alt: `${profile.name} portfolio` }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteTitle,
     description,
+    images: [socialImage],
   },
 };
 

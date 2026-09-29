@@ -118,6 +118,10 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
   treeModelRef.current = treeModel;
 
   const repositoryPath = extractRepoFromUrl(repoUrl);
+  const launchRepositoryPath = githubUrl ? extractRepoFromUrl(githubUrl) : null;
+  const activeRepositoryTitle = projectName && repositoryPath?.toLowerCase() === launchRepositoryPath?.toLowerCase()
+    ? projectName
+    : snapshot?.repository || repositoryPath || 'GitHub source';
   const tree = snapshot?.tree || [];
   const activeFile = openFiles.find((file) => file.path === activeFilePath) || null;
   const visibleRepos = useMemo(() => {
@@ -307,7 +311,7 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
           </label>
 
           {reposLoading && repos.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--border)] p-5 text-sm text-[color:var(--text-secondary)]" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Loading public repositories from GitHub…</div>
+            <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--border)] p-5 text-sm text-[color:var(--text-secondary)]" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Loading portfolio repositories…</div>
           ) : reposError ? (
             <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-5" role="alert">
               <p className="font-medium">GitHub repositories could not be loaded.</p>
@@ -315,7 +319,7 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
               <button type="button" onClick={() => setReposRevision((value) => value + 1)} className="mt-4 rounded-lg bg-[color:var(--accent)] px-4 py-2 text-sm font-medium text-white">Try again</button>
             </div>
           ) : visibleRepos.length === 0 ? (
-            <p className="rounded-2xl border border-[color:var(--border)] p-5 text-sm text-[color:var(--text-secondary)]">{repos.length ? 'No repositories match this search.' : 'No public repositories were found on this profile.'}</p>
+            <p className="rounded-2xl border border-[color:var(--border)] p-5 text-sm text-[color:var(--text-secondary)]">{repos.length ? 'No repositories match this search.' : 'No featured repositories are available.'}</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visibleRepos.map((repo) => (
@@ -347,7 +351,7 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
       <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#191d27] px-3 text-[13px] sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <button type="button" onClick={switchRepository} aria-label="Choose repository" title="Choose repository" className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-[#a9b4c6] hover:bg-white/[0.08] hover:text-white"><ArrowLeft size={16} /></button>
-          <span className="truncate font-medium text-[#eef2fa]">{projectName || snapshot?.repository || repositoryPath || 'GitHub source'}</span>
+          <span className="truncate font-medium text-[#eef2fa]">{activeRepositoryTitle}</span>
           {snapshot?.branch && <span className="hidden items-center gap-1.5 rounded-md bg-white/[0.06] px-2 py-1 font-mono text-[12px] text-[#b8c4d6] sm:flex"><GitBranch size={12} aria-hidden="true" />{snapshot.branch}</span>}
           {treeLoading && <Loader2 size={13} className="shrink-0 animate-spin text-[#86a9e8]" aria-label="Refreshing repository" />}
         </div>
@@ -361,7 +365,7 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
       </header>
 
       {treeError && <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-400/20 bg-rose-400/[0.08] px-3 py-2 text-xs text-rose-100" role="alert"><span>{treeError}</span><button type="button" onClick={() => setTreeRevision((value) => value + 1)} className="shrink-0 underline underline-offset-2">Retry</button></div>}
-      {snapshot?.truncated && <div className="shrink-0 border-b border-amber-300/20 bg-amber-300/[0.06] px-3 py-1.5 text-[11px] text-amber-100">GitHub limited this very large repository tree. The files shown are the current API results.</div>}
+      {snapshot?.truncated && <div className="shrink-0 border-b border-amber-300/20 bg-amber-300/[0.06] px-3 py-1.5 text-xs text-amber-100">GitHub limited this very large repository tree. The files shown are the current API results.</div>}
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {explorerOpen && (
@@ -408,7 +412,7 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
                   const path = parts.slice(0, index + 1).join('/') + (index < parts.length - 1 ? '/' : '');
                   return <span key={path} className="flex shrink-0 items-center gap-1">{index > 0 && <span className="text-white/20">/</span>}<button type="button" onClick={() => navigateBreadcrumb(path)} className="rounded px-1 py-0.5 hover:bg-white/[0.07] hover:text-white" aria-current={index === parts.length - 1 ? 'location' : undefined}>{part}</button></span>;
                 })}
-                <span className="ml-auto hidden shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#8491a6] sm:flex"><Clock3 size={12} />{snapshot ? `Fetched ${new Date(snapshot.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Live source'}</span>
+                <span className="ml-auto hidden shrink-0 items-center gap-1.5 font-mono text-xs text-[#9aa6ba] sm:flex"><Clock3 size={12} />{snapshot ? `Fetched ${new Date(snapshot.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Live source'}</span>
               </nav>
               <div className="min-h-0 flex-1 overflow-auto" style={sourceStyle}>
                 <pre className="m-0 min-w-max py-4 font-mono text-[13px] leading-[1.7] text-[#d7deea]"><code className="block">{activeFile.content.split('\n').map((line, index) => (
@@ -427,15 +431,15 @@ export default function CodeEditor({ githubUrl, projectName }: CodeEditorProps) 
             <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-[#9aa6ba]" role="status"><Loader2 size={16} className="mr-2 animate-spin text-[#86a9e8]" /> Loading {fileLoadingPath.split('/').pop()} from GitHub…</div>
           ) : (
             <div className="flex min-h-0 flex-1 items-center justify-center p-5 text-center">
-              <div className="max-w-sm"><p className="text-lg font-medium tracking-[-0.02em] text-[#eef2fa]">Select a file</p><p className="mt-2 text-[13px] text-[#9aa6ba]">Choose a path from the repository.</p><p className="mt-4 font-mono text-[11px] text-[#768196]">GitHub · UTF-8 · 250 KB max</p></div>
+              <div className="max-w-sm"><p className="text-lg font-medium tracking-[-0.02em] text-[#eef2fa]">Select a file</p><p className="mt-2 text-[13px] text-[#9aa6ba]">Choose a path from the repository.</p><p className="mt-4 font-mono text-xs text-[#9aa6ba]">GitHub · UTF-8 · 250 KB max</p></div>
             </div>
           )}
         </section>
       </div>
 
-      <footer className="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-white/[0.08] bg-[#202a38] px-3 text-[11px] text-[#d4dfef]">
+      <footer className="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-white/[0.08] bg-[#202a38] px-3 text-xs text-[#d4dfef]">
         <div className="flex min-w-0 items-center gap-3"><span className="shrink-0">Read only</span><span className="truncate font-mono">{snapshot?.repository || repositoryPath || 'GitHub'}</span><span className="hidden shrink-0 items-center gap-1 font-mono sm:flex">{snapshot?.branch ? <><GitBranch size={11} />{snapshot.branch}</> : null}</span></div>
-        <div className="flex shrink-0 items-center gap-3 font-mono text-[10px]"><span>{activeFile ? `${activeFile.content.split('\n').length} lines` : 'Public source'}</span><span>{snapshot?.fetchedAt ? `Updated ${new Date(snapshot.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Live · 30s cache'}</span></div>
+        <div className="flex shrink-0 items-center gap-3 font-mono text-xs"><span>{activeFile ? `${activeFile.content.split('\n').length} lines` : 'Public source'}</span><span>{snapshot?.fetchedAt ? `Updated ${new Date(snapshot.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Live · 30s cache'}</span></div>
       </footer>
     </div>
   );

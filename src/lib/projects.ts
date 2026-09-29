@@ -8,6 +8,7 @@ export interface Project {
   image?: string;
   imageAlt?: string;
   imageSource?: string;
+  featured?: boolean;
 }
 
 export const projects: Project[] = [
@@ -18,6 +19,7 @@ export const projects: Project[] = [
     techStack: ['Next.js', 'QEMU/KVM', 'React Flow', 'PostgreSQL'],
     githubUrl: 'https://github.com/Zburgers/SandlabsX',
     category: 'Systems · Network labs',
+    featured: true,
     image: '/projects/sandlabx-topology.png',
     imageAlt: 'SandLabX canvas showing a router connected to a running Alpine node',
     imageSource: 'REPOSITORY SNAPSHOT',
@@ -29,6 +31,7 @@ export const projects: Project[] = [
     techStack: ['Node.js', 'PostgreSQL', 'Docker Compose'],
     githubUrl: 'https://github.com/Zburgers/agent-os',
     category: 'Systems · Agent operations',
+    featured: true,
   },
   {
     name: 'VibeVoice',
@@ -37,6 +40,7 @@ export const projects: Project[] = [
     techStack: ['Tauri', 'Rust', 'TypeScript', 'whisper.cpp'],
     githubUrl: 'https://github.com/Zburgers/vibevoice',
     category: 'Desktop · Local speech',
+    featured: true,
     image: '/projects/vibevoice-control.png',
     imageAlt: 'VibeVoice control screen ready for local voice input',
     imageSource: 'REPOSITORY SNAPSHOT',

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail, MapPin, TerminalSquare } from 'lucide-react';
 import { useDesktop } from '@/context/DesktopContext';
 import { profile } from '@/lib/profile';
@@ -25,7 +26,7 @@ function ProjectCard({ project, index, onBrowse }: {
     <article className={`portfolio-project-card${project.image ? ' has-image' : ''}`}>
       {project.image && (
         <div className="portfolio-project-image">
-          <img src={project.image} alt={project.imageAlt ?? `${project.name} project preview`} loading="lazy" />
+          <Image src={project.image} alt={project.imageAlt ?? `${project.name} project preview`} width={1200} height={675} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" unoptimized={project.image.endsWith('.gif')} />
           <span>{project.imageSource ?? 'PROJECT PREVIEW'}</span>
         </div>
       )}
@@ -53,8 +54,18 @@ function ProjectCard({ project, index, onBrowse }: {
 export default function Portfolio({ initialTab = 'overview' }: { initialTab?: PortfolioTab }) {
   const { openWindow } = useDesktop();
   const [activeTab, setActiveTab] = useState<PortfolioTab>(initialTab);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => setActiveTab(initialTab), [initialTab]);
+  useEffect(() => { panelRef.current?.scrollTo({ top: 0 }); }, [activeTab]);
+
+  const selectTab = (tab: PortfolioTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === 'overview') url.searchParams.delete('view');
+    else url.searchParams.set('view', tab);
+    window.history.replaceState(null, '', url);
+  };
 
   const browseProject = (project: Project) => {
     if (!project.githubUrl) return;
@@ -81,11 +92,11 @@ export default function Portfolio({ initialTab = 'overview' }: { initialTab?: Po
           event.preventDefault();
           const next = key === 'Home' ? 0 : key === 'End' ? tabs.length - 1 : (current + (key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
           const target = tabs[next];
-          setActiveTab(target.id);
+          selectTab(target.id);
           document.getElementById(`portfolio-tab-${target.id}`)?.focus();
         }}>
           {tabs.map((tab) => (
-            <button key={tab.id} id={`portfolio-tab-${tab.id}`} role="tab" aria-controls="portfolio-panel" aria-selected={activeTab === tab.id} tabIndex={activeTab === tab.id ? 0 : -1} type="button" className={activeTab === tab.id ? 'is-active' : ''} onClick={() => setActiveTab(tab.id)}>
+            <button key={tab.id} id={`portfolio-tab-${tab.id}`} role="tab" aria-controls="portfolio-panel" aria-selected={activeTab === tab.id} tabIndex={activeTab === tab.id ? 0 : -1} type="button" className={activeTab === tab.id ? 'is-active' : ''} onClick={() => selectTab(tab.id)}>
               {tab.label}
             </button>
           ))}
@@ -95,7 +106,7 @@ export default function Portfolio({ initialTab = 'overview' }: { initialTab?: Po
         </a>
       </nav>
 
-      <main id="portfolio-panel" role="tabpanel" aria-labelledby={`portfolio-tab-${activeTab}`} tabIndex={0} className="portfolio-content">
+      <main ref={panelRef} id="portfolio-panel" role="tabpanel" aria-labelledby={`portfolio-tab-${activeTab}`} tabIndex={0} className="portfolio-content">
         {activeTab === 'overview' && (
           <>
             <section className="portfolio-overview">
@@ -104,7 +115,7 @@ export default function Portfolio({ initialTab = 'overview' }: { initialTab?: Po
                 <h1>The work lives<br />past <em>the demo.</em></h1>
                 <p className="portfolio-lede">{profile.summary}</p>
                 <div className="portfolio-hero-actions">
-                  <button type="button" onClick={() => setActiveTab('work')}>Explore selected work <ArrowRight size={16} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => selectTab('work')}>Explore selected work <ArrowRight size={16} aria-hidden="true" /></button>
                   <a href={`mailto:${profile.email}`}>Start a conversation <ArrowUpRight size={15} aria-hidden="true" /></a>
                 </div>
               </div>
@@ -121,9 +132,9 @@ export default function Portfolio({ initialTab = 'overview' }: { initialTab?: Po
             <section className="portfolio-section-block">
               <div className="portfolio-section-heading">
                 <div><p className="portfolio-eyebrow">Field notes / 01</p><h2>Selected work</h2></div>
-                <button type="button" onClick={() => setActiveTab('work')}>All projects <ArrowRight size={15} aria-hidden="true" /></button>
+                <button type="button" onClick={() => selectTab('work')}>All projects <ArrowRight size={15} aria-hidden="true" /></button>
               </div>
-              {renderWork(projects.filter((project) => project.image).slice(0, 3))}
+              {renderWork(projects.filter((project) => project.featured))}
             </section>
           </>
         )}

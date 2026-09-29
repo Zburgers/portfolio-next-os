@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractRepoFromUrl, fetchRepoFileContent, GitHubApiError, isSafeGitHubPath } from '@/lib/github';
-
-export const revalidate = 30;
-export const dynamic = 'force-dynamic';
+import { extractRepoFromUrl, fetchRepoFileContent, getAllowedPortfolioRepo, GitHubApiError, isSafeGitHubPath } from '@/lib/github';
+import { isGitHubRateLimited } from '@/lib/api-rate-limit';
 
 export async function GET(request: NextRequest) {
   try {
+    if (isGitHubRateLimited(request)) {
+      return NextResponse.json({ error: 'Too many requests. Try again shortly.' }, { status: 429, headers: { 'Retry-After': '60' } });
+    }
     const searchParams = request.nextUrl.searchParams;
     const githubUrl = searchParams.get('url');
     const filePath = searchParams.get('path');
@@ -36,8 +37,10 @@ export async function GET(request: NextRequest) {
         { status: 400 }
       );
     }
+    const allowedRepo = getAllowedPortfolioRepo(repo);
+    if (!allowedRepo) return NextResponse.json({ error: 'Only repositories featured in this portfolio are available.' }, { status: 403 });
 
-    const fileContent = await fetchRepoFileContent(repo, filePath, branch);
+    const fileContent = await fetchRepoFileContent(allowedRepo, filePath, branch);
     
     if (!fileContent) {
       return NextResponse.json(

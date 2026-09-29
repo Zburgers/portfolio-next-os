@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { GitHubRepository } from '@/lib/github';
-
-export const revalidate = 30;
-export const dynamic = 'force-dynamic';
+import { getAllowedPortfolioRepo, portfolioGitHubOwner, type GitHubRepository } from '@/lib/github';
+import { isGitHubRateLimited } from '@/lib/api-rate-limit';
 
 export async function GET(request: NextRequest) {
   try {
+    if (isGitHubRateLimited(request)) {
+      return NextResponse.json({ error: 'Too many requests. Try again shortly.' }, { status: 429, headers: { 'Retry-After': '60' } });
+    }
     const searchParams = request.nextUrl.searchParams;
     const username = searchParams.get('username');
 
@@ -14,6 +15,9 @@ export async function GET(request: NextRequest) {
         { error: 'A valid GitHub username is required.' },
         { status: 400 }
       );
+    }
+    if (username.toLowerCase() !== portfolioGitHubOwner.toLowerCase()) {
+      return NextResponse.json({ error: 'Only repositories featured in this portfolio are available.' }, { status: 403 });
     }
 
     // Get GitHub token from environment variables
@@ -56,7 +60,7 @@ export async function GET(request: NextRequest) {
     }> = await response.json();
 
     // Token-authenticated GitHub requests can include private repositories.
-    const simplifiedRepos: GitHubRepository[] = repos.filter((repo) => !repo.private).map((repo) => ({
+    const simplifiedRepos: GitHubRepository[] = repos.filter((repo) => !repo.private && getAllowedPortfolioRepo(repo.full_name) !== null).map((repo) => ({
       id: repo.id,
       name: repo.name,
       fullName: repo.full_name,
