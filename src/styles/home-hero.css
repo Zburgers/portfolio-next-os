@@ -1,0 +1,454 @@
+/* home-hero.css — owned by one agent; scoped under .nx. See brand.css for tokens.
+   Two blocks: the hero (.nx-hero…) and the ASCII image reveal (.nx-ascii…). */
+
+/* ================================================================== hero */
+
+.nx .nx-hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--nx-bg);
+}
+
+.nx .nx-hero__stage {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: var(--nx-nav-h);
+  overflow: clip;
+  touch-action: pan-y;
+}
+
+/* the sky fills the stage and dissolves into the next chapter */
+.nx .nx-hero__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  font-family: var(--nx-mono);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+}
+
+.nx .nx-hero__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  align-items: center;
+  column-gap: clamp(32px, 4vw, 80px);
+  padding-block: clamp(24px, 5svh, 64px);
+}
+
+/* ---------- copy ---------- */
+.nx .nx-hero__copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 3.4svh, 34px);
+  min-width: 0;
+  /* sits on the baseline it shares with the moon's caption; the sky gets the band above */
+  align-self: end;
+}
+
+.nx .nx-hero__label {
+  max-width: 100%;
+  animation: nx-hero-fade 900ms var(--nx-ease) 80ms both;
+}
+
+.nx .nx-hero__title {
+  font-size: min(var(--nx-step-4), 15svh);
+  line-height: 0.95;
+  max-width: 12ch;
+}
+
+/* every word rises out of its own mask; padding keeps descenders and overshoot unclipped */
+.nx .nx-hero__w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.06em 0.1em 0.18em 0.02em;
+  margin: -0.06em -0.1em -0.18em -0.02em;
+}
+.nx .nx-hero__wi {
+  display: inline-block;
+  will-change: transform;
+  animation: nx-hero-rise 1150ms var(--nx-ease) both;
+  animation-delay: calc(260ms + var(--i, 0) * 70ms);
+}
+
+.nx .nx-hero__lede {
+  max-width: 40ch;
+  animation: nx-hero-fade 1000ms var(--nx-ease) 820ms both;
+}
+
+.nx .nx-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  animation: nx-hero-fade 1000ms var(--nx-ease) 960ms both;
+}
+.nx .nx-hero__ctas svg {
+  transition: transform var(--nx-dur-fast) var(--nx-ease);
+}
+.nx .nx-hero__ctas .nx-btn--primary:hover svg {
+  transform: translateY(2px);
+}
+.nx .nx-hero__ghost {
+  border-color: transparent;
+  color: var(--nx-fg-2);
+  padding-inline: 14px;
+}
+.nx .nx-hero__ghost:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nx-fg);
+}
+.nx .nx-hero__kbd {
+  margin-left: 2px;
+  transition: border-color var(--nx-dur-fast), color var(--nx-dur-fast);
+}
+.nx .nx-hero__ghost:hover .nx-hero__kbd {
+  border-color: var(--nx-line-3);
+  color: var(--nx-fg);
+}
+
+/* ---------- the moon ---------- */
+.nx .nx-hero__moon {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+}
+
+.nx .nx-hero__slot {
+  position: relative;
+  width: min(100%, 580px, 54svh);
+  aspect-ratio: 1;
+}
+.nx .nx-hero__body {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.nx .nx-hero__moonCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--nx-mono);
+}
+
+/* caption: the disc is 80% of the slot, so the caption matches its width */
+.nx .nx-hero__cap {
+  display: grid;
+  gap: 8px;
+  width: min(100%, calc(min(100%, 580px, 54svh) * 0.8));
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-line);
+  animation: nx-hero-fade 1200ms var(--nx-ease) 1500ms both;
+}
+.nx .nx-hero__phase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 2px;
+}
+.nx .nx-hero__phaseName {
+  color: var(--nx-fg);
+  min-width: 15ch;
+}
+.nx .nx-hero__lit {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.nx .nx-hero__gloss {
+  font-family: var(--nx-display);
+  font-size: 1.12rem;
+  line-height: 1.3;
+  color: var(--nx-fg-2);
+  text-wrap: pretty;
+}
+/* the headword, set like a dictionary entry: no italics in this system */
+.nx .nx-hero__gloss em {
+  font-style: normal;
+  font-weight: var(--nx-display-wght);
+  font-variation-settings: 'wdth' var(--nx-display-wdth);
+  color: var(--nx-fg);
+}
+.nx .nx-hero__mansion {
+  min-height: 1.2em;
+}
+/* the active mansion, in the ribbon's red like its stars */
+.nx .nx-hero__mansionName {
+  color: var(--nx-accent);
+}
+.nx .nx-hero__mansionIdx {
+  white-space: nowrap;
+}
+
+/* ---------- colophon bar ---------- */
+.nx .nx-hero__bar {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 32px;
+  padding-block: 18px 22px;
+  animation: nx-hero-fade 1200ms var(--nx-ease) 1250ms both;
+}
+.nx .nx-hero__bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--nx-gutter);
+  right: var(--nx-gutter);
+  height: 1px;
+  background: var(--nx-line);
+}
+
+.nx .nx-hero__now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-family: var(--nx-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  color: var(--nx-fg-2);
+}
+.nx .nx-hero__nowKey {
+  flex: none;
+  color: var(--nx-fg-3);
+}
+.nx .nx-hero__nowText {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nx .nx-hero__clock {
+  justify-self: end;
+  white-space: nowrap;
+}
+.nx .nx-hero__time {
+  color: var(--nx-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- motion ---------- */
+@keyframes nx-hero-rise {
+  from {
+    transform: translate3d(0, 112%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nx-hero-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- stacked: moon above the copy ---------- */
+@media (max-width: 959px) {
+  .nx .nx-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    row-gap: clamp(16px, 3svh, 32px);
+    padding-block: clamp(14px, 2.6svh, 40px);
+  }
+  .nx .nx-hero__copy {
+    align-self: auto;
+  }
+  .nx .nx-hero__moon {
+    order: -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    justify-items: stretch;
+    column-gap: 20px;
+  }
+  .nx .nx-hero__slot {
+    grid-column: 2;
+    grid-row: 1;
+    width: clamp(168px, 44vw, 320px);
+    margin-block: -8% -4%;
+  }
+  .nx .nx-hero__cap {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    width: auto;
+    max-width: 22rem;
+    margin-bottom: 6%;
+  }
+  .nx .nx-hero__phaseName {
+    min-width: 0;
+  }
+  .nx .nx-hero__lit {
+    margin-left: 0;
+  }
+  .nx .nx-hero__title {
+    max-width: 13ch;
+  }
+}
+
+@media (max-width: 599px) {
+  .nx .nx-hero__copy {
+    gap: 18px;
+  }
+  .nx .nx-hero__lede {
+    font-size: 1.08rem;
+  }
+  /* wraps to its own row here; no inset, so its text sits on the copy's left edge */
+  .nx .nx-hero__ghost {
+    padding-inline: 0;
+  }
+  /* the plate beside the small moon: no key and a short gloss, so it stays within the disc's height */
+  .nx .nx-hero__cap {
+    gap: 6px;
+    padding-top: 10px;
+    margin-bottom: 4%;
+  }
+  .nx .nx-hero__phaseKey {
+    display: none;
+  }
+  .nx .nx-hero__phase {
+    column-gap: 10px;
+  }
+  .nx .nx-hero__gloss {
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+  .nx .nx-hero__glossTail {
+    display: none;
+  }
+  /* the index takes its own line rather than wrapping with a stray separator */
+  .nx .nx-hero__mansionIdx {
+    display: block;
+  }
+  .nx .nx-hero__mansionSep {
+    display: none;
+  }
+  .nx .nx-hero__bar {
+    row-gap: 10px;
+    padding-block: 14px 18px;
+  }
+  .nx .nx-hero__now {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+  }
+  .nx .nx-hero__now .nx-live {
+    margin-top: 0.45em;
+  }
+  .nx .nx-hero__nowText {
+    white-space: normal;
+    min-height: 3em;
+  }
+  .nx .nx-hero__clock {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+
+@media (hover: none) {
+  .nx .nx-hero__kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx .nx-hero__label,
+  .nx .nx-hero__wi,
+  .nx .nx-hero__lede,
+  .nx .nx-hero__ctas,
+  .nx .nx-hero__cap,
+  .nx .nx-hero__bar {
+    animation: none;
+  }
+}
+
+/* ================================================================== ascii reveal */
+
+.nx .nx-ascii {
+  isolation: isolate;
+  background: var(--nx-bg-sunk);
+}
+.nx .nx-ascii__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: filter 900ms var(--nx-ease);
+}
+.nx .nx-ascii__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  font-family: var(--nx-mono);
+}
+.nx .nx-ascii__plate {
+  display: none;
+}
+
+.nx .nx-ascii[data-state='pending'] .nx-ascii__img,
+.nx .nx-ascii[data-state='dither'] .nx-ascii__img {
+  opacity: 0;
+}
+/* the photo comes up behind the clearing front, still grey, then the colour lands */
+.nx .nx-ascii[data-state='dither'] .nx-ascii__img,
+.nx .nx-ascii[data-state='developing'] .nx-ascii__img,
+.nx .nx-ascii[data-state='reversing'] .nx-ascii__img {
+  filter: grayscale(1) contrast(1.1);
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 calc(var(--nx-ascii-a, 0) * 100%),
+    transparent calc(var(--nx-ascii-b, 0) * 100%)
+  );
+  mask-image: linear-gradient(100deg, #000 calc(var(--nx-ascii-a, 0) * 100%), transparent calc(var(--nx-ascii-b, 0) * 100%));
+}
+.nx .nx-ascii[data-state='static'] .nx-ascii__canvas,
+.nx .nx-ascii[data-state='error'] .nx-ascii__canvas {
+  display: none;
+}
+
+.nx .nx-ascii[data-state='error'] .nx-ascii__img {
+  opacity: 0;
+}
+.nx .nx-ascii[data-state='error'] .nx-ascii__plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  background-image: radial-gradient(var(--nx-line-2) 1px, transparent 1.4px);
+  background-size: 9px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx .nx-ascii__img {
+    transition: none;
+  }
+}

@@ -1,157 +1,120 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import type { TerminalLine } from '@/hooks/useTerminal';
+import React, { useEffect, useRef, type CSSProperties } from 'react';
+import type { Row, Segment, TerminalLine } from '@/lib/terminal/types';
+import AsciiMoon from './AsciiMoon';
+import MatrixRain from './MatrixRain';
+import PromptBar from './PromptBar';
 
 interface TerminalOutputProps {
   lines: TerminalLine[];
   className?: string;
   autoScroll?: boolean;
+  /** Called when a clickable `command` segment is activated. */
+  onCommand?: (command: string) => void;
 }
 
-// Parse ANSI color codes and return styled spans
-function parseAnsiColors(content: string): React.ReactNode[] {
-  const parts: React.ReactNode[] = [];
-  let currentIndex = 0;
-  
-  // Match ANSI codes like \x1b[36m (cyan), \x1b[33m (yellow), \x1b[1m (bold), \x1b[0m (reset)
-  const ansiRegex = /\x1b\[(\d+)m/g;
-  let match;
-  let currentStyle: React.CSSProperties = {};
-  
-  const colorMap: Record<string, string> = {
-    '0': '', // reset
-    '1': 'font-weight: bold', // bold
-    '30': '#1a1b26', // black
-    '31': '#f7768e', // red
-    '32': '#9ece6a', // green
-    '33': '#e0af68', // yellow
-    '34': '#7aa2f7', // blue
-    '35': '#bb9af7', // magenta
-    '36': '#7dcfff', // cyan
-    '37': '#c0caf5', // white
-  };
+const stagger = (index: number, step = 18, cap = 440): CSSProperties =>
+  ({ '--d': `${Math.min(index * step, cap)}ms` }) as CSSProperties;
 
-  while ((match = ansiRegex.exec(content)) !== null) {
-    // Add text before the ANSI code
-    if (match.index > currentIndex) {
-      const text = content.slice(currentIndex, match.index);
-      if (text) {
-        parts.push(
-          <span key={currentIndex} style={currentStyle}>
-            {text}
-          </span>
-        );
-      }
-    }
-    
-    // Update style based on ANSI code
-    const code = match[1];
-    if (code === '0') {
-      currentStyle = {};
-    } else if (code === '1') {
-      currentStyle = { ...currentStyle, fontWeight: 'bold' };
-    } else if (colorMap[code]) {
-      currentStyle = { ...currentStyle, color: colorMap[code] };
-    }
-    
-    currentIndex = match.index + match[0].length;
-  }
-  
-  // Add remaining text
-  if (currentIndex < content.length) {
-    const text = content.slice(currentIndex);
-    if (text) {
-      parts.push(
-        <span key={currentIndex} style={currentStyle}>
-          {text}
-        </span>
-      );
-    }
-  }
-  
-  return parts.length > 0 ? parts : [content];
-}
+function SegmentView({ segment, onCommand }: { segment: Segment; onCommand?: (command: string) => void }) {
+  const classes = [
+    `tm-t-${segment.tone ?? 'fg'}`,
+    segment.bold ? 'tm-b' : '',
+    segment.italic ? 'tm-i' : '',
+    segment.swatch !== undefined ? 'tm-sw' : '',
+    segment.href || segment.command ? 'tm-click' : '',
+  ].filter(Boolean).join(' ');
+  const style: CSSProperties = {};
+  if (segment.color) style.color = segment.color;
+  if (segment.background) style.background = segment.background;
+  if (segment.swatch !== undefined) style.background = `var(--tm-c${segment.swatch})`;
 
-// Get the color class based on line type
-function getLineColorClass(type: TerminalLine['type']): string {
-  switch (type) {
-    case 'error':
-      return 'text-[#f7768e]';
-    case 'success':
-      return 'text-[#9ece6a]';
-    case 'input':
-      return 'text-[#7aa2f7]';
-    default:
-      return 'text-[#a9b1d6]';
-  }
-}
-
-// Single line component for potential animations
-const TerminalLineItem = React.memo(({ 
-  line, 
-  index,
-  animate = false 
-}: { 
-  line: TerminalLine; 
-  index: number;
-  animate?: boolean;
-}) => {
-  const colorClass = getLineColorClass(line.type);
-  const content = parseAnsiColors(line.content);
-  
-  if (animate) {
+  if (segment.href) {
+    const external = /^https?:/.test(segment.href);
     return (
-      <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.15, delay: index * 0.02 }}
-        className={`whitespace-pre-wrap leading-relaxed ${colorClass}`}
-      >
-        {content}
-      </motion.div>
+      <a className={classes} style={style} href={segment.href} title={segment.title}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        {segment.text}
+      </a>
     );
   }
-  
+  if (segment.command && onCommand) {
+    return (
+      <button type="button" className={classes} style={style} title={segment.title ?? `run: ${segment.command}`}
+        onClick={() => onCommand(segment.command!)}>
+        {segment.text}
+      </button>
+    );
+  }
+  return <span className={classes} style={style} aria-hidden={segment.swatch !== undefined ? true : undefined}>{segment.text}</span>;
+}
+
+function RowView({ row, index, onCommand, step }: { row: Row; index: number; onCommand?: (command: string) => void; step?: number }) {
   return (
-    <div className={`whitespace-pre-wrap leading-relaxed ${colorClass}`}>
-      {content}
+    <div className="tm-row tm-stream" style={stagger(index, step)}>
+      {row.map((segment, i) => <SegmentView key={i} segment={segment} onCommand={onCommand} />)}
     </div>
   );
+}
+
+function BlockView({ line, onCommand }: { line: TerminalLine; onCommand?: (command: string) => void }) {
+  const block = line.block!;
+  if (block.kind === 'matrix') return <MatrixRain />;
+  if (block.kind === 'neofetch') {
+    return (
+      <div className={`tm-nf${block.compact ? ' is-compact' : ''}`}>
+        <div className="tm-nf-art" aria-hidden="true">
+          {block.animated === 'moon'
+            ? <AsciiMoon />
+            : block.art.map((row, i) => <RowView key={i} row={row} index={i} step={14} />)}
+        </div>
+        <div className="tm-nf-info">
+          {block.info.map((row, i) => <RowView key={i} row={row} index={i} onCommand={onCommand} step={20} />)}
+        </div>
+      </div>
+    );
+  }
+  const step = block.rows.length > 24 ? 8 : 16;
+  return (
+    <div className={`tm-rows${block.nowrap ? ' is-nowrap' : ''}`}>
+      {block.rows.map((row, i) => <RowView key={i} row={row} index={i} onCommand={onCommand} step={step} />)}
+    </div>
+  );
+}
+
+export const TerminalLineItem = React.memo(function TerminalLineItem({ line, onCommand }: { line: TerminalLine; onCommand?: (command: string) => void }) {
+  if (line.type === 'input' && line.prompt) {
+    return (
+      <div className="tm-line tm-line-input tm-stream" style={stagger(0)}>
+        <PromptBar info={line.prompt} />
+        <span className="tm-cmd">{line.command}</span>
+      </div>
+    );
+  }
+  if (line.block) return <div className={`tm-line tm-block tm-type-${line.type}`}><BlockView line={line} onCommand={onCommand} /></div>;
+  if (line.segments) {
+    return (
+      <div className={`tm-line tm-type-${line.type}`}>
+        <div className="tm-row">{line.segments.map((segment, i) => <SegmentView key={i} segment={segment} onCommand={onCommand} />)}</div>
+      </div>
+    );
+  }
+  return <div className={`tm-line tm-row tm-stream tm-type-${line.type}`} style={stagger(0)}>{line.content}</div>;
 });
 
-TerminalLineItem.displayName = 'TerminalLineItem';
-
-export default function TerminalOutput({ 
-  lines, 
-  className = '',
-  autoScroll = true 
-}: TerminalOutputProps) {
+export default function TerminalOutput({ lines, className = '', autoScroll = true, onCommand }: TerminalOutputProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom when lines change
   useEffect(() => {
-    if (autoScroll && containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-    }
+    if (autoScroll && containerRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;
   }, [lines, autoScroll]);
 
   return (
-    <div 
-      ref={containerRef}
-      className={`overflow-y-auto space-y-0.5 ${className}`}
-    >
+    <div ref={containerRef} className={`tm-output ${className}`}>
       {lines.map((line, index) => (
-        <TerminalLineItem 
-          key={`${index}-${line.timestamp?.getTime() || index}`} 
-          line={line} 
-          index={index}
-        />
+        <TerminalLineItem key={line.id ?? index} line={line} onCommand={onCommand} />
       ))}
     </div>
   );
 }
-
-// Export components and utilities
-export { TerminalLineItem, parseAnsiColors, getLineColorClass };

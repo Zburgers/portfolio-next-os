@@ -1,100 +1,73 @@
 'use client';
 
-import React, { useRef, useEffect, KeyboardEvent } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useTerminal } from '@/hooks/useTerminal';
 import TerminalOutput from '@/components/Terminal/TerminalOutput';
+import TerminalPromptLine from '@/components/Terminal/TerminalInput';
+import { useDesktop } from '@/context/DesktopContext';
+import { cmd, dim, plain, row, s } from '@/lib/terminal/fmt';
+import { openTarget } from '@/lib/terminal/open';
 
 export default function Terminal() {
-  const {
-    lines,
-    currentInput,
-    currentDirectory,
-    username,
-    hostname,
-    isTyping,
-    executeCommand,
-    setCurrentInput,
-    setHistoryIndex,
-    navigateHistory,
-    getCompletions,
-    addLine,
-  } = useTerminal();
+  const { openWindow, closeWindow, windows } = useDesktop();
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const handleOpen = useCallback((item: string) => openTarget(item, openWindow), [openWindow]);
+  const handleExit = useCallback(() => {
+    const own = [...windowsRef.current].reverse().find((window) => window.type === 'terminal');
+    if (own) closeWindow(own.id);
+  }, [closeWindow]);
+
+  const terminal = useTerminal({ onOpen: handleOpen, onExit: handleExit });
+  const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const greeted = useRef(false);
 
-  // Auto-scroll to bottom when lines change
+  // Message of the day: a compact neofetch and a one-line hint.
+  const { executeCommand, print } = terminal;
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-    }
-  }, [lines]);
+    if (greeted.current) return;
+    greeted.current = true;
+    executeCommand('neofetch --short', { silent: true });
+    const hint = row(
+      dim('Type '), cmd('help'), dim(' · '), s('Tab', 'yellow'), dim(' completes · try '),
+      cmd('git log'), dim(', '), cmd('dnf info crip-wallet'), dim(', '), cmd('htop'), dim(' or '), cmd('theme catppuccin'),
+    );
+    print([{ type: 'output', content: plain(hint), block: { kind: 'rows', rows: [hint] } }]);
+  }, [executeCommand, print]);
 
-  // Focus input on mount
   useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [terminal.lines, terminal.secretLabel]);
+
+  const runClicked = (command: string) => {
+    terminal.executeCommand(command);
     inputRef.current?.focus();
-  }, []);
-
-  const handleSubmit = (command: string) => {
-    executeCommand(command);
-    setCurrentInput('');
-    setHistoryIndex(-1);
-  };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      navigateHistory('up');
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      navigateHistory('down');
-    } else if (e.key === 'Tab') {
-      e.preventDefault();
-      // Tab completion
-      if (currentInput) {
-        const matching = getCompletions(currentInput);
-        if (matching.length === 1) {
-          setCurrentInput(matching[0]);
-        } else if (matching.length > 1) {
-          addLine('input', `${username}@${hostname}:${currentDirectory}$ ${currentInput}`);
-          addLine('output', matching.join('  '));
-        }
-      }
-    }
   };
 
   return (
-    <div className="h-full bg-[#1a1b26] text-[#c0caf5] font-mono text-sm overflow-hidden flex flex-col">
-      <div 
-        ref={containerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-0.5"
-        onClick={() => inputRef.current?.focus()}
-      >
-        <TerminalOutput lines={lines} autoScroll={false} />
-        
-        {/* Current input line */}
-        <div className="flex items-center">
-          <span className="text-[#7aa2f7]">{username}</span>
-          <span className="text-[#c0caf5]">@</span>
-          <span className="text-[#bb9af7]">{hostname}</span>
-          <span className="text-[#c0caf5]">:</span>
-          <span className="text-[#7dcfff]">{currentDirectory}</span>
-          <span className="text-[#c0caf5]">$ </span>
-          <form onSubmit={(e) => { e.preventDefault(); handleSubmit(currentInput); }} className="flex-1">
-            <input
-              ref={inputRef}
-              type="text"
-              value={currentInput}
-              onChange={(e) => setCurrentInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              className="w-full bg-transparent border-none outline-none text-[#c0caf5] font-mono caret-[#7aa2f7]"
-              autoComplete="off"
-              spellCheck={false}
-              autoCapitalize="off"
-              disabled={isTyping}
-            />
-          </form>
+    <div className="tm-root tm-app" data-status={terminal.status}>
+      <div ref={scrollRef} className="tm-scroll" onClick={(event) => {
+        if (!(event.target as HTMLElement).closest('a, button') && !window.getSelection()?.toString()) inputRef.current?.focus();
+      }}>
+        <div role="log" aria-live="polite" aria-label="Terminal output">
+          <TerminalOutput lines={terminal.lines} autoScroll={false} onCommand={runClicked} />
         </div>
+        <TerminalPromptLine
+          prompt={terminal.promptInfo}
+          value={terminal.currentInput}
+          onChange={terminal.setCurrentInput}
+          onKeyDown={terminal.handleKeyDown}
+          onSubmit={terminal.submit}
+          suggestion={terminal.getSuggestion(terminal.currentInput)}
+          secretLabel={terminal.secretLabel}
+          ariaLabel="Enter a terminal command"
+          inputRef={inputRef}
+          disabled={terminal.isTyping}
+          autoFocus
+        />
       </div>
     </div>
   );

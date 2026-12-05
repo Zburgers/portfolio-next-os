@@ -37,11 +37,17 @@ const KERNEL_MESSAGES = [
 ];
 
 export default function GrubBootloader() {
-  const { advancePhase } = useSystemBoot();
+  const { advancePhase, quickBoot, skipToDesktop } = useSystemBoot();
   const [countdown, setCountdown] = useState(3);
-  const [showKernelBoot, setShowKernelBoot] = useState(false);
-  const [visibleMessages, setVisibleMessages] = useState<number>(0);
+  const [showKernelBoot, setShowKernelBoot] = useState(quickBoot);
+  const [visibleMessages, setVisibleMessages] = useState<number>(quickBoot ? KERNEL_MESSAGES.length : 0);
   const [selectedIndex, setSelectedIndex] = useState(0);
+
+  useEffect(() => {
+    if (!quickBoot) return;
+    const timer = window.setTimeout(skipToDesktop, 950);
+    return () => window.clearTimeout(timer);
+  }, [quickBoot, skipToDesktop]);
 
   // Handle countdown
   useEffect(() => {
@@ -84,7 +90,7 @@ export default function GrubBootloader() {
 
   // Kernel boot messages animation
   useEffect(() => {
-    if (!showKernelBoot) return;
+    if (!showKernelBoot || quickBoot) return;
 
     KERNEL_MESSAGES.forEach((msg, index) => {
       setTimeout(() => {
@@ -103,7 +109,7 @@ export default function GrubBootloader() {
     }, totalDuration);
 
     return () => clearTimeout(transitionTimer);
-  }, [showKernelBoot, advancePhase]);
+  }, [showKernelBoot, quickBoot, advancePhase]);
 
   // Handle skip click
   const handleSkip = useCallback(() => {
@@ -122,6 +128,9 @@ export default function GrubBootloader() {
           className="fixed inset-0 bg-black flex flex-col font-mono text-sm"
           onClick={handleSkip}
         >
+          <button type="button" className="absolute right-5 top-5 z-10 rounded-md border border-white/20 px-3 py-2 text-sm text-gray-300 hover:border-white/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" onClick={(event) => { event.stopPropagation(); skipToDesktop(); }}>
+            Skip boot →
+          </button>
           {/* GRUB Header - centered to align with menu */}
           <div className="p-4 border-b border-gray-700 flex justify-center">
             <div className="w-full max-w-2xl">
@@ -198,6 +207,9 @@ Press 'e' to edit the selected entry, or 'c' for a command line.`}
           transition={{ duration: 0.2 }}
           className="fixed inset-0 bg-black overflow-hidden font-mono text-sm p-4"
         >
+          <button type="button" className="fixed right-5 top-5 z-10 rounded-md border border-white/20 bg-black px-3 py-2 text-sm text-gray-300 hover:border-white/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" onClick={skipToDesktop}>
+            Skip boot →
+          </button>
           <div className="h-full overflow-y-auto custom-scrollbar">
             {KERNEL_MESSAGES.slice(0, visibleMessages).map((msg, index) => (
               <motion.div

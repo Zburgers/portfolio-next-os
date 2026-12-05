@@ -1,18 +1,5 @@
-'use client';
+import HomePage from '@/components/home/HomePage';
 
-import { DesktopProvider } from '@/context/DesktopContext';
-import { SystemBootProvider } from '@/context/SystemBootContext';
-import BootSequence from '@/components/boot/BootSequence';
-import Desktop from '@/components/system/Desktop';
-
-export default function Home() {
-  return (
-    <SystemBootProvider>
-      <DesktopProvider>
-        <BootSequence>
-          <Desktop />
-        </BootSequence>
-      </DesktopProvider>
-    </SystemBootProvider>
-  );
+export default function Page() {
+  return <HomePage />;
 }

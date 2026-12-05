@@ -1,0 +1,19 @@
+{
+  "project": "portfolio-next-os",
+  "entries": [
+    {
+      "date": "2026-12-06",
+      "verb": "redesign",
+      "scope": "homepage (/) and /resume; /os desktop untouched",
+      "genre": "editorial-technical",
+      "theme": { "route": "custom", "name": "Line Printer Almanac", "signal": "user asked for a unique identity that is not generic AI output" },
+      "replaced": "dark bone/amber + Instrument Serif italic theme (banned palette family and banned display serif)",
+      "macrostructure": "almanac printout: hero with lunar-mansion moon, scrubbed manifesto, figure rail + green-bar project index, ledger experience, teletype signal log, embedded terminal, contact sheet",
+      "type": { "display": "Archivo wdth 118 wght 720, tracking -0.035em", "body": "Archivo wdth 100", "data": "IBM Plex Mono" },
+      "color": { "paper": "oklch(97.6% 0.006 155)", "ink": "oklch(21% 0.025 262)", "accent": "oklch(52% 0.2 29) vermilion", "bar": "oklch(94.2% 0.03 158)", "night": "opt-in via html[data-nx-theme=night]" },
+      "shape": "radius 0 everywhere",
+      "motifs": ["green-bar banding (.nx-bars)", "dashed perforation rules (.nx-perf)", "tractor-feed sprocket holes >=1180px", "blinking block cursor (.nx-live)", "line-feed steps() reveals"],
+      "critique": { "P": 5, "H": 4, "E": 4, "S": 5, "R": 4, "V": 5 }
+    }
+  ]
+}

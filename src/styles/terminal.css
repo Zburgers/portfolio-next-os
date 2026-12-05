@@ -1,0 +1,207 @@
+/* Terminal system: rich output, powerline prompt, neofetch, themes.
+   Owned by the terminal agent. Colours come from --tm-* variables, which the
+   `theme` command rewrites on <html> (see src/lib/terminal/themes.ts). */
+
+:root {
+  --tm-bg: #0d131a;
+  --tm-fg: #c9d4d9;
+  --tm-accent: #6fd3c0;
+  --tm-c0: #1b252e; --tm-c1: #e07b7b; --tm-c2: #84c99a; --tm-c3: #d9b873;
+  --tm-c4: #7aa8d6; --tm-c5: #b59bd8; --tm-c6: #6fd3c0; --tm-c7: #c9d4d9;
+  --tm-c8: #3a4955; --tm-c9: #f09a9a; --tm-c10: #a3dfb4; --tm-c11: #ecd08e;
+  --tm-c12: #98c1e8; --tm-c13: #cdb6ea; --tm-c14: #8fe6d5; --tm-c15: #f2f6f7;
+  --tm-font: var(--font-plex-mono), "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---------- root surface ---------- */
+.tm-root {
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+  background: var(--tm-bg);
+  color: var(--tm-fg);
+  font: 500 12.5px/1.5 var(--tm-font);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+.tm-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background:
+    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--tm-accent) 7%, transparent), transparent 60%),
+    var(--tm-bg);
+}
+.tm-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 18px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tm-fg) 22%, transparent) transparent;
+}
+
+/* ---------- tones ---------- */
+.tm-t-fg { color: var(--tm-fg); }
+.tm-t-dim { color: color-mix(in srgb, var(--tm-fg) 58%, var(--tm-bg)); }
+.tm-t-accent { color: var(--tm-accent); }
+.tm-t-red { color: var(--tm-c9); }
+.tm-t-green { color: var(--tm-c10); }
+.tm-t-yellow { color: var(--tm-c11); }
+.tm-t-blue { color: var(--tm-c12); }
+.tm-t-magenta { color: var(--tm-c13); }
+.tm-t-cyan { color: var(--tm-c14); }
+.tm-t-orange { color: color-mix(in srgb, var(--tm-c9) 50%, var(--tm-c11)); }
+.tm-t-white { color: var(--tm-c15); }
+.tm-b { font-weight: 650; }
+.tm-i { font-style: italic; }
+
+.tm-type-error { color: var(--tm-c9); }
+.tm-type-success { color: var(--tm-c10); }
+
+/* ---------- lines and rows ---------- */
+.tm-output { display: block; }
+.tm-line { margin: 0; }
+.tm-line-input { display: flex; align-items: center; flex-wrap: wrap; gap: 0 2px; margin-top: 12px; }
+.tm-line-input:first-child { margin-top: 0; }
+.tm-cmd { min-width: 0; color: var(--tm-c15); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tm-block { margin: 3px 0 4px; }
+.tm-row { min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tm-rows.is-nowrap { overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tm-fg) 22%, transparent) transparent; }
+.tm-rows.is-nowrap .tm-row { width: max-content; min-width: 100%; white-space: pre; overflow-wrap: normal; }
+
+.tm-sw { display: inline-block; white-space: pre; }
+
+/* Clickable segments: links and "run this command" buttons. */
+.tm-click {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease, opacity 140ms ease;
+}
+button.tm-click {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  white-space: pre;
+}
+.tm-click:hover { text-decoration-color: currentColor; }
+.tm-click:focus-visible { outline: 1px solid var(--tm-accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Output streams in fast: opacity + a few px of travel, staggered per row. */
+.tm-stream { animation: tm-in 170ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes tm-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- powerline prompt ---------- */
+.tm-prompt { display: inline-flex; flex: 0 0 auto; align-items: center; margin-right: 9px; font-size: 11.5px; font-weight: 600; line-height: 1; }
+.tm-pl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 15px 0 10px;
+  margin-left: -7px;
+  white-space: pre;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+}
+.tm-pl:first-child { z-index: 3; margin-left: 0; padding-left: 9px; border-radius: 4px 0 0 4px; }
+.tm-pl-user { z-index: 3; background: var(--tm-accent); color: var(--tm-bg); }
+.tm-pl-user i { margin: 0 1px; font-style: normal; opacity: 0.55; }
+.tm-pl-cwd { z-index: 2; padding-left: 16px; background: color-mix(in srgb, var(--tm-fg) 17%, var(--tm-bg)); color: var(--tm-fg); }
+.tm-pl-git { z-index: 1; padding-left: 16px; background: color-mix(in srgb, var(--tm-c2) 26%, var(--tm-bg)); color: var(--tm-c10); }
+.tm-pl-arrow { margin-left: 7px; color: var(--tm-accent); font-weight: 700; }
+
+/* ---------- input line and block cursor ---------- */
+.tm-inputline { display: flex; align-items: center; margin-top: 12px; cursor: text; }
+.tm-inputline:first-child { margin-top: 0; }
+.tm-field { position: relative; flex: 1; min-width: 0; height: 21px; }
+.tm-mirror { position: absolute; inset: 0; overflow: hidden; color: var(--tm-c15); font-weight: 600; line-height: 21px; white-space: pre; pointer-events: none; }
+.tm-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent; /* the block cursor replaces the native caret */
+  font: inherit;
+  font-weight: 600;
+  line-height: 21px;
+  -webkit-text-fill-color: transparent;
+}
+.tm-input::selection { background: color-mix(in srgb, var(--tm-accent) 35%, transparent); }
+.tm-caret { box-shadow: inset 0 0 0 1px var(--tm-accent); color: var(--tm-c15); }
+.tm-field:focus-within .tm-caret { background: var(--tm-accent); box-shadow: none; color: var(--tm-bg); animation: tm-blink 1.15s steps(1, end) infinite; }
+@keyframes tm-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.tm-ghost { color: color-mix(in srgb, var(--tm-fg) 34%, transparent); font-weight: 500; }
+.tm-secret-label { margin-right: 4px; color: var(--tm-c11); font-weight: 600; white-space: pre; }
+
+/* ---------- neofetch ---------- */
+.tm-nf { display: flex; align-items: flex-start; gap: 30px; padding: 8px 0 6px; }
+.tm-nf-art { flex: 0 0 auto; font-size: 13px; }
+.tm-nf-art .tm-row { min-height: 1em; line-height: 1; white-space: pre; letter-spacing: 0; }
+.tm-nf-info { flex: 1; min-width: 0; }
+.tm-nf-info .tm-row { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.tm-nf.is-compact .tm-nf-art { font-size: 12px; }
+@container (max-width: 600px) {
+  .tm-nf { flex-direction: column; gap: 14px; }
+}
+
+/* ---------- matrix ---------- */
+.tm-matrix { display: block; width: 100%; height: 220px; margin: 6px 0; border: 1px solid color-mix(in srgb, var(--tm-fg) 14%, transparent); border-radius: 6px; background: var(--tm-bg); }
+
+/* ---------- profile shell (Welcome window) ----------
+   Overrides the .welcome-* rules in globals.css with higher specificity. */
+.welcome-shell .welcome-console { height: max(100%, 560px); }
+.welcome-shell .welcome-console-body { min-height: 0; }
+.welcome-shell .welcome-main { display: flex; flex-direction: column; min-height: 0; padding: 20px clamp(20px, 2.6vw, 32px) 16px; }
+.welcome-shell .welcome-eyebrow { margin-bottom: 8px; }
+.welcome-shell .welcome-main h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 2.6vw, 1.85rem); line-height: 1.05; }
+.welcome-shell .welcome-main h1 br { display: none; }
+.welcome-shell .welcome-summary { display: -webkit-box; max-width: 64ch; margin: 0; overflow: hidden; font-size: 0.76rem; line-height: 1.55; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.welcome-shell .welcome-current-role { align-items: center; margin: 8px 0 10px; padding: 5px 11px; }
+.welcome-shell .welcome-current-role div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+.welcome-shell .welcome-current-role .welcome-live-dot { margin-top: 0; }
+.welcome-shell .welcome-current-role small { flex-basis: auto; }
+
+.welcome-term {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 230px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tm-fg) 14%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tm-bg) 92%, black);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.03), 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.welcome-term-scroll { flex: 1; min-height: 0; padding: 10px 12px 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tm-fg) 22%, transparent) transparent; }
+.welcome-shell .welcome-term .welcome-terminal-output { max-height: none; overflow: visible; color: inherit; font: inherit; }
+.welcome-term .tm-nf { gap: 14px; padding: 2px 0 4px; }
+.welcome-term .tm-nf-art { font-size: 9.5px; }
+.welcome-term .tm-nf-info { font-size: 11px; }
+.welcome-term .tm-prompt { font-size: 11px; }
+.welcome-term .tm-pl { height: 19px; }
+.welcome-term .tm-field, .welcome-term .tm-mirror, .welcome-term .tm-input { line-height: 19px; }
+.welcome-term .tm-field { height: 19px; }
+.welcome-shell .welcome-shortcuts { flex: 0 0 auto; margin-top: 10px; }
+.welcome-shell .welcome-shortcuts button { border-color: color-mix(in srgb, var(--tm-fg) 16%, transparent); color: color-mix(in srgb, var(--tm-fg) 78%, transparent); }
+.welcome-shell .welcome-shortcuts button:hover,
+.welcome-shell .welcome-shortcuts button:focus-visible { border-color: color-mix(in srgb, var(--tm-accent) 65%, transparent); background: color-mix(in srgb, var(--tm-accent) 10%, transparent); color: var(--tm-accent); }
+.welcome-shell .welcome-terminal-bar b { color: var(--tm-accent); }
+
+/* ---------- motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tm-stream { animation: none; }
+  .tm-field:focus-within .tm-caret { animation: none; }
+}

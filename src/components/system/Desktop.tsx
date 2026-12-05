@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { TerminalSquare, Settings2, Gauge, Trash2, FileText } from 'lucide-react';
 import { useDesktop } from '@/context/DesktopContext';
 import { useSystemBoot } from '@/context/SystemBootContext';
@@ -9,6 +10,8 @@ import TopBar from '@/components/system/TopBar';
 import Dock from '@/components/system/Dock';
 import Window from '@/components/system/Window';
 import DesktopIcon from '@/components/system/DesktopIcon';
+import CommandPalette from '@/components/system/CommandPalette';
+import { noteLaunchFromElement } from '@/components/system/motion/launchRegistry';
 import { desktopApps, type DesktopApp } from '@/lib/desktop-apps';
 
 const IconComponents = {
@@ -29,8 +32,9 @@ interface ScreenDimensions {
 
 export default function Desktop() {
   const { windows, openWindow, updateWindow, focusWindow } = useDesktop();
-  const { skipWelcome, isFirstVisit, isInitialized, phase } = useSystemBoot();
+  const { skipWelcome, isInitialized, phase } = useSystemBoot();
   const welcomeOpenedRef = useRef(false);
+  const reduceMotion = useReducedMotion();
   const [screenDimensions, setScreenDimensions] = useState<ScreenDimensions>({
     width: 1920,
     height: 1080,
@@ -44,46 +48,39 @@ export default function Desktop() {
     // Wait for state to be initialized from localStorage AND we're at DESKTOP phase
     if (!isInitialized || phase !== 'DESKTOP') return;
     
-    if (!welcomeOpenedRef.current && !skipWelcome) {
+    if (welcomeOpenedRef.current) return;
+    const view = new URLSearchParams(window.location.search).get('view');
+    const portfolioViews = ['overview', 'work', 'focus', 'background', 'contact'];
+    const requestedView = view && portfolioViews.includes(view) ? view : null;
+    if (!skipWelcome && !requestedView) {
       welcomeOpenedRef.current = true;
-      // Use requestAnimationFrame + timeout for reliable timing after context is ready
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          openWindow('welcome', 'Welcome');
-        }, 600);
-      });
+      requestAnimationFrame(() => openWindow('welcome', 'Welcome'));
+    } else if (requestedView) {
+      welcomeOpenedRef.current = true;
+      requestAnimationFrame(() => openWindow('portfolio', 'Portfolio', { initialTab: requestedView }));
     }
   }, [skipWelcome, isInitialized, phase, openWindow]);
 
   // Constants for layout calculations
   const ICON_SIZE = 80; // Each icon cell size
-  const ICON_GAP = 16; // Gap between icons
+  const ICON_GAP = 8; // Gap between icons
   const TOP_BAR_HEIGHT = 48; // Top bar height
   const DOCK_HEIGHT = 80; // Dock height
   const DESKTOP_PADDING = 16; // Padding from edges
   const ICON_CONTAINER_TOP_PADDING = 16; // Additional top padding for selection overlay
 
-  // Calculate screen-aware grid dimensions
+  // Icons form a compact column-major rail on the left; the rail width is published as --desktop-rail
+  // so newly opened windows are placed to its right and never cover an icon.
   useEffect(() => {
     const calculateDimensions = () => {
       const width = window.innerWidth;
       const height = window.innerHeight;
-      
-      // Calculate available space for desktop icons
-      const availableHeight = height - TOP_BAR_HEIGHT - DOCK_HEIGHT - (DESKTOP_PADDING * 2) - ICON_CONTAINER_TOP_PADDING;
-      const availableWidth = Math.min(width - (DESKTOP_PADDING * 2), 400); // Max width constraint
-      
-      // Calculate how many icons can fit
-      const gridCols = Math.floor((availableWidth + ICON_GAP) / (ICON_SIZE + ICON_GAP));
-      const gridRows = Math.floor((availableHeight + ICON_GAP) / (ICON_SIZE + ICON_GAP));
-      
-      setScreenDimensions({
-        width,
-        height,
-        availableHeight,
-        gridCols: Math.max(1, gridCols), // At least 1 column
-        gridRows: Math.max(1, gridRows)  // At least 1 row
-      });
+      const availableHeight = Math.max(0, height - TOP_BAR_HEIGHT - DOCK_HEIGHT - DESKTOP_PADDING - ICON_CONTAINER_TOP_PADDING);
+      const gridRows = Math.max(1, Math.floor((availableHeight + ICON_GAP) / (ICON_SIZE + ICON_GAP)));
+      const gridCols = Math.max(1, Math.ceil(desktopApps.length / gridRows));
+      const railWidth = DESKTOP_PADDING + gridCols * (ICON_SIZE + ICON_GAP) + 8;
+      document.documentElement.style.setProperty('--desktop-rail', `${railWidth}px`);
+      setScreenDimensions({ width, height, availableHeight, gridCols, gridRows });
     };
 
     calculateDimensions();
@@ -93,16 +90,11 @@ export default function Desktop() {
 
   // Calculate auto-positioning for apps that fit within screen bounds
   const positionedApps = useMemo(() => {
-    const maxIconsOnScreen = screenDimensions.gridCols * screenDimensions.gridRows;
-    
-    // Sort by priority first, then slice to fit screen
     const sortedApps = [...desktopApps].sort((a, b) => (a.priority || 999) - (b.priority || 999));
-    const visibleApps = sortedApps.slice(0, maxIconsOnScreen);
-    
-    return visibleApps.map((app, index) => {
+    return sortedApps.map((app, index) => {
       // Calculate grid position automatically (left to right, top to bottom)
-      const col = (index % screenDimensions.gridCols) + 1;
-      const row = Math.floor(index / screenDimensions.gridCols) + 1;
+      const col = Math.floor(index / screenDimensions.gridRows) + 1;
+      const row = (index % screenDimensions.gridRows) + 1;
       
       return {
         ...app,
@@ -139,34 +131,11 @@ export default function Desktop() {
   };
 
   const handleDesktopIconClick = (app: DesktopApp) => {
-    // Single click - select/focus (can be extended later)
-    console.log(`Selected ${app.name}`);
+    handleDesktopIconDoubleClick(app);
   };
 
   const handleDesktopIconDoubleClick = (app: DesktopApp) => {
     // Double click - open application
-    if (app.appType === 'trash') {
-      // Handle trash specially - open trash window
-      console.log('Open trash');
-      // Check if trash window is already open
-      const existingWindow = windows.find(w => w.type === app.appType);
-
-      if (existingWindow) {
-        // If window exists but is minimized, restore it
-        if (existingWindow.minimized) {
-          updateWindow(existingWindow.id, { minimized: false });
-          focusWindow(existingWindow.id);
-        } else {
-          // Just focus the existing window
-          focusWindow(existingWindow.id);
-        }
-      } else {
-        // Open new trash window
-        openWindow(app.appType, app.title);
-      }
-      return;
-    }
-    
     // Check if app is already open
     const existingWindow = windows.find(w => w.type === app.appType);
     
@@ -195,23 +164,28 @@ export default function Desktop() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_42%_88%,rgba(39,102,228,0.12),transparent_60%)]" />
       </div>
 
-      {/* Screen-Aware Desktop Icons Grid */}
+      {/* Screen-aware, scrollable desktop icons grid */}
       <div 
         className="desktop-icons-container-responsive"
+        aria-label="Desktop applications"
         style={{
           top: `${TOP_BAR_HEIGHT + DESKTOP_PADDING}px`,
           left: `${DESKTOP_PADDING}px`,
-          width: `${Math.min(screenDimensions.width - (DESKTOP_PADDING * 2), 400)}px`,
+          width: `${screenDimensions.gridCols * (ICON_SIZE + ICON_GAP)}px`,
           height: `${screenDimensions.availableHeight}px`,
           gridTemplateColumns: `repeat(${screenDimensions.gridCols}, ${ICON_SIZE}px)`,
           gridTemplateRows: `repeat(${screenDimensions.gridRows}, ${ICON_SIZE}px)`,
           gap: `${ICON_GAP}px`
         }}
       >
-        {positionedApps.map((app) => (
-          <div
+        {positionedApps.map((app, index) => (
+          <motion.div
             key={app.id}
             className="desktop-icon-cell"
+            initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 26, delay: 0.12 + index * 0.05 }}
+            onClickCapture={(event) => noteLaunchFromElement(app.appType, event.currentTarget)}
             style={{
               gridColumn: app.calculatedPosition.col,
               gridRow: app.calculatedPosition.row
@@ -223,27 +197,19 @@ export default function Desktop() {
               onClick={() => handleDesktopIconClick(app)}
               onDoubleClick={() => handleDesktopIconDoubleClick(app)}
             />
-          </div>
+          </motion.div>
         ))}
       </div>
 
-      {/* Debug Info - only in development, hidden by default */}
-      {false && process.env.NODE_ENV === 'development' && (
-        <div className="fixed top-20 right-4 bg-black/80 text-white p-2 rounded text-xs z-[100]">
-          <div>Screen: {screenDimensions.width}×{screenDimensions.height}</div>
-          <div>Available Height: {screenDimensions.availableHeight}px</div>
-          <div>Grid: {screenDimensions.gridCols}×{screenDimensions.gridRows}</div>
-          <div>Max Icons: {screenDimensions.gridCols * screenDimensions.gridRows}</div>
-          <div>Showing: {positionedApps.length}/{desktopApps.length}</div>
-        </div>
-      )}
-
       <TopBar />
       <Dock />
+      <CommandPalette />
 
-      {windows.map(window => (
-        <Window key={window.id} window={window} />
-      ))}
+      <AnimatePresence>
+        {windows.map(window => (
+          <Window key={window.id} window={window} />
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

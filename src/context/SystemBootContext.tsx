@@ -8,8 +8,8 @@ export type DeviceType = 'mobile' | 'desktop';
 interface SystemBootState {
   phase: BootPhase;
   deviceType: DeviceType;
+  quickBoot: boolean;
   skipWelcome: boolean;
-  isFirstVisit: boolean;
   isInitialized: boolean;
 }
 
@@ -18,12 +18,12 @@ interface SystemBootContextType extends SystemBootState {
   skipToDesktop: () => void;
   setSkipWelcome: (skip: boolean) => void;
   login: () => void;
+  replayFullBoot: () => void;
 }
 
 const SystemBootContext = createContext<SystemBootContextType | undefined>(undefined);
 
 const WELCOME_SKIP_KEY = 'portfolio-skip-welcome';
-const FIRST_VISIT_KEY = 'portfolio-visited';
 
 function getDeviceType(): DeviceType {
   if (typeof window === 'undefined') return 'desktop';
@@ -35,17 +35,12 @@ function getStoredSkipWelcome(): boolean {
   return localStorage.getItem(WELCOME_SKIP_KEY) === 'true';
 }
 
-function getIsFirstVisit(): boolean {
-  if (typeof window === 'undefined') return true;
-  return localStorage.getItem(FIRST_VISIT_KEY) !== 'true';
-}
-
 export function SystemBootProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SystemBootState>({
     phase: 'DEVICE_CHECK',
     deviceType: 'desktop',
+    quickBoot: true,
     skipWelcome: false,
-    isFirstVisit: true,
     isInitialized: false,
   });
 
@@ -53,20 +48,17 @@ export function SystemBootProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const deviceType = getDeviceType();
     const skipWelcome = getStoredSkipWelcome();
-    const isFirstVisit = getIsFirstVisit();
-
-    // Mark as visited
-    localStorage.setItem(FIRST_VISIT_KEY, 'true');
+    const quickBoot = new URLSearchParams(window.location.search).get('mode') !== 'os';
 
     setState(prev => ({
       ...prev,
       deviceType,
+      quickBoot,
       skipWelcome,
-      isFirstVisit,
       isInitialized: true,
       // If mobile, stay at device check (will render mobile view)
       // If desktop, move to GRUB
-      phase: deviceType === 'mobile' ? 'DEVICE_CHECK' : 'GRUB',
+      phase: deviceType === 'mobile' ? 'DEVICE_CHECK' : quickBoot ? 'KERNEL_BOOT' : 'GRUB',
     }));
   }, []);
 
@@ -81,7 +73,7 @@ export function SystemBootProvider({ children }: { children: ReactNode }) {
             deviceType: newDeviceType,
             // Reset phase based on new device type
             phase: newDeviceType === 'mobile' ? 'DEVICE_CHECK' : 
-                   prev.phase === 'DEVICE_CHECK' ? 'GRUB' : prev.phase,
+                   prev.phase === 'DEVICE_CHECK' ? (prev.quickBoot ? 'KERNEL_BOOT' : 'GRUB') : prev.phase,
           };
         }
         return prev;
@@ -109,6 +101,13 @@ export function SystemBootProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, phase: 'DESKTOP' }));
   }, []);
 
+  const replayFullBoot = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('mode', 'os');
+    window.history.replaceState(null, '', url);
+    setState(prev => ({ ...prev, quickBoot: false, phase: 'GRUB' }));
+  }, []);
+
   const setSkipWelcome = useCallback((skip: boolean) => {
     localStorage.setItem(WELCOME_SKIP_KEY, skip ? 'true' : 'false');
     setState(prev => ({ ...prev, skipWelcome: skip }));
@@ -120,6 +119,7 @@ export function SystemBootProvider({ children }: { children: ReactNode }) {
     skipToDesktop,
     setSkipWelcome,
     login,
+    replayFullBoot,
   };
 
   return (

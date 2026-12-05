@@ -1,125 +1,92 @@
 'use client';
 
-import React, { useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import type { PromptInfo } from '@/lib/terminal/types';
+import PromptBar from './PromptBar';
 
-interface TerminalInputProps {
-  username: string;
-  hostname: string;
-  currentDirectory: string;
-  currentInput: string;
-  isTyping?: boolean;
-  readOnly?: boolean;
-  onInputChange: (value: string) => void;
-  onSubmit: (command: string) => void;
-  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
+interface TerminalPromptLineProps {
+  prompt: PromptInfo;
+  value: string;
+  onChange: (value: string) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onSubmit: () => void;
+  /** Dimmed inline suggestion (accept with →). */
+  suggestion?: string;
+  /** When set, replaces the prompt and masks the input (sudo). */
+  secretLabel?: string | null;
+  ariaLabel: string;
+  id?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  disabled?: boolean;
   autoFocus?: boolean;
   className?: string;
 }
 
-export default function TerminalInput({
-  username,
-  hostname,
-  currentDirectory,
-  currentInput,
-  isTyping = false,
-  readOnly = false,
-  onInputChange,
-  onSubmit,
-  onKeyDown,
-  autoFocus = true,
-  className = '',
-}: TerminalInputProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+/** Powerline prompt + input with a block cursor drawn over a transparent real <input>. */
+export default function TerminalPromptLine({
+  prompt, value, onChange, onKeyDown, onSubmit, suggestion = '', secretLabel = null,
+  ariaLabel, id, inputRef, disabled = false, autoFocus = false, className = '',
+}: TerminalPromptLineProps) {
+  const ownRef = useRef<HTMLInputElement>(null);
+  const ref = (inputRef ?? ownRef) as RefObject<HTMLInputElement | null>;
+  const [caret, setCaret] = useState(0);
+  const secret = secretLabel !== null;
 
-  // Auto-focus on mount and when clicking container
+  const syncCaret = () => {
+    const el = ref.current;
+    if (el) setCaret(el.selectionStart ?? el.value.length);
+  };
+
+  useLayoutEffect(syncCaret, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
-    if (autoFocus && !readOnly) {
-      inputRef.current?.focus();
-    }
-  }, [autoFocus, readOnly]);
+    const onSelection = () => { if (document.activeElement === ref.current) syncCaret(); };
+    document.addEventListener('selectionchange', onSelection);
+    return () => document.removeEventListener('selectionchange', onSelection);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!readOnly && !isTyping) {
-      onSubmit(currentInput);
-    }
+  useEffect(() => {
+    if (autoFocus && !disabled) ref.current?.focus();
+  }, [autoFocus, disabled]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!disabled) onSubmit();
   };
 
-  const handleContainerClick = () => {
-    if (!readOnly) {
-      inputRef.current?.focus();
-    }
-  };
+  const position = Math.min(caret, value.length);
+  const before = secret ? '' : value.slice(0, position);
+  const atCaret = secret ? '' : value.slice(position, position + 1);
+  const after = secret ? '' : value.slice(position + 1);
 
   return (
-    <div 
-      className={`flex items-center cursor-text ${className}`}
-      onClick={handleContainerClick}
-    >
-      {/* Prompt */}
-      <span className="text-[#7aa2f7]">{username}</span>
-      <span className="text-[#c0caf5]">@</span>
-      <span className="text-[#bb9af7]">{hostname}</span>
-      <span className="text-[#c0caf5]">:</span>
-      <span className="text-[#7dcfff]">{currentDirectory}</span>
-      <span className="text-[#c0caf5]">$ </span>
-      
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="flex-1 relative">
+    <form className={`tm-inputline ${className}`} onSubmit={submit} onClick={() => ref.current?.focus()}>
+      {secret ? <span className="tm-secret-label">{secretLabel}</span> : <PromptBar info={prompt} />}
+      <div className="tm-field">
+        <div className="tm-mirror" aria-hidden="true">
+          <span>{before}</span>
+          <span className="tm-caret">{atCaret || ' '}</span>
+          <span>{after}</span>
+          {!secret && position >= value.length && suggestion && <span className="tm-ghost">{suggestion}</span>}
+        </div>
         <input
-          ref={inputRef}
-          type="text"
-          value={currentInput}
-          onChange={(e) => onInputChange(e.target.value)}
+          ref={ref as RefObject<HTMLInputElement>}
+          id={id}
+          className="tm-input"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full bg-transparent border-none outline-none text-[#c0caf5] font-mono caret-transparent"
+          onKeyUp={syncCaret}
+          onClick={syncCaret}
           autoComplete="off"
-          spellCheck={false}
+          autoCorrect="off"
           autoCapitalize="off"
-          disabled={readOnly}
-          readOnly={isTyping}
+          spellCheck={false}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          enterKeyHint="go"
         />
-        
-        {/* Custom cursor that follows text */}
-        <motion.span
-          className="absolute top-0 h-full w-[2px] bg-[#7aa2f7]"
-          style={{ 
-            left: `${currentInput.length * 0.6}em`,
-          }}
-          animate={{ opacity: [1, 0] }}
-          transition={{ duration: 0.5, repeat: Infinity }}
-        />
-      </form>
-    </div>
-  );
-}
-
-// Compact input for embedded terminals (Welcome widget)
-export function TerminalInputCompact({
-  prompt = '$ ',
-  currentInput,
-  isTyping = false,
-  showCursor = true,
-  className = '',
-}: {
-  prompt?: string;
-  currentInput: string;
-  isTyping?: boolean;
-  showCursor?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex items-center font-mono ${className}`}>
-      <span className="text-gray-500">{prompt}</span>
-      <span className="text-[#c0caf5]">{currentInput}</span>
-      {showCursor && (
-        <motion.span
-          className="inline-block w-2 h-4 bg-[#7aa2f7] ml-0.5"
-          animate={{ opacity: [1, 0] }}
-          transition={{ duration: 0.5, repeat: Infinity }}
-        />
-      )}
-    </div>
+      </div>
+    </form>
   );
 }

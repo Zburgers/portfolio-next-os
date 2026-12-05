@@ -5,6 +5,13 @@ import { motion } from 'framer-motion';
 import { useSystemBoot } from '@/context/SystemBootContext';
 import { Lock, ChevronRight, Shield } from 'lucide-react';
 
+const stars = Array.from({ length: 20 }, (_, index) => ({
+  left: `${(index * 37 + 11) % 100}%`,
+  top: `${(index * 53 + 17) % 100}%`,
+  opacity: 0.2 + ((index * 17) % 30) / 100,
+  duration: 2 + ((index * 11) % 30) / 10,
+}));
+
 export default function LoginScreen() {
   const { login } = useSystemBoot();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -229,21 +236,18 @@ export default function LoginScreen() {
 
       {/* Animated particles/stars in background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {[...Array(20)].map((_, i) => (
+        {stars.map((star, i) => (
           <motion.div
             key={i}
             className="absolute w-1 h-1 bg-white/30 rounded-full"
-            initial={{
-              x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1920),
-              y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1080),
-              opacity: Math.random() * 0.5 + 0.2,
-            }}
+            initial={{ opacity: star.opacity }}
+            style={{ left: star.left, top: star.top }}
             animate={{
               opacity: [0.2, 0.5, 0.2],
               scale: [1, 1.2, 1],
             }}
             transition={{
-              duration: Math.random() * 3 + 2,
+              duration: star.duration,
               repeat: Infinity,
               ease: 'easeInOut',
             }}
