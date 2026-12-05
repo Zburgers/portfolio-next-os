@@ -3,17 +3,14 @@ import { ScrambleText } from './ScrambleText';
 
 /** Every chapter on the homepage opens with this. Keep the rhythm identical across sections. */
 export function SectionHead({
-  index,
   label,
   title,
   kicker,
   titleId,
 }: {
-  /** Two-digit chapter number, e.g. "02". */
-  index: string;
   /** Short mono label, e.g. "Selected work". */
   label: string;
-  /** Serif headline; wrap one word in <em> for the amber italic accent. */
+  /** Display headline; wrap one word in <em> to print it in the red ribbon. */
   title: ReactNode;
   kicker?: ReactNode;
   titleId?: string;
@@ -21,7 +18,6 @@ export function SectionHead({
   return (
     <header className="nx-head">
       <div className="nx-head__meta nx-label">
-        <span className="nx-head__index">{index}</span>
         <ScrambleText text={label} />
         <span className="nx-head__rule" aria-hidden="true" />
       </div>

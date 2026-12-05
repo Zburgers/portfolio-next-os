@@ -36,7 +36,7 @@ function entries(): Entry[] {
   }
   const latest = profile.experience[0];
   profile.experience.forEach((role, index) => {
-    const start = role.period.split('—')[0].trim();
+    const start = role.period.split(/[—–]/)[0].trim();
     list.push({
       sort: `${monthKey(start)}-9`,
       date: start,

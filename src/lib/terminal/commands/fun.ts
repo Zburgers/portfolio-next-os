@@ -51,6 +51,9 @@ export const theme: CommandDef = {
   details: ['The choice is remembered in this browser (localStorage) and applies to every terminal on the page.'],
   examples: ['theme catppuccin', 'theme nord'],
   run(ctx) {
+    if (ctx.variant === 'brand') {
+      return { lines: [rows([row(s('theme: ', 'accent'), 'this shell is pinned to the brand palette (bone on near-black, amber signal).'), row(dim('Run '), cmd('startx'), dim(' to open the desktop, where five colour schemes are available.'))])] };
+    }
     const requested = ctx.args[0];
     if (!requested) {
       return {

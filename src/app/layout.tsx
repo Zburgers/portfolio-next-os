@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { profile } from "@/lib/profile";
+import { siteHost, siteUrl } from "@/lib/site";
 import "./globals.css";
 import "@/styles/terminal.css";
 import "@/styles/motion.css";
-import "@/styles/work.css";
 import "@/styles/monitor.css";
 import "@/styles/palette.css";
 import "@/styles/brand.css";
@@ -28,21 +28,17 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-/* Brand faces (built by naki ✦). Plex stays for the /os desktop. */
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-});
+/* Brand face: one grotesque across its width axis (body at 100, display expanded).
+   IBM Plex Mono is shared with the /os desktop and carries all data on the brand pages. */
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-next-os.vercel.app";
-const siteTitle = `${profile.name} — ${profile.title}`;
+/* Night run is opt-in and remembered; set it before first paint so the page never flashes. */
+const themeBoot = `try{if(localStorage.getItem("nx-theme")==="night")document.documentElement.dataset.nxTheme="night"}catch(e){}`;
+
+const siteTitle = `${profile.name} · ${profile.title}`;
 const description = `${profile.name} is a ${profile.title} in ${profile.location}. ${profile.summary}`;
 const socialImage = new URL('/opengraph-image', siteUrl).toString();
+const socialAlt = `I build the parts that keep working. ${profile.name}, full-stack, systems & AI engineer. ${siteHost}`;
 
 export const metadata: Metadata = {
   title: {
@@ -58,13 +54,13 @@ export const metadata: Metadata = {
     siteName: "Nakshatra Kundlas",
     title: siteTitle,
     description,
-    images: [{ url: socialImage, width: 1200, height: 630, alt: `${profile.name} portfolio` }],
+    images: [{ url: socialImage, width: 1200, height: 630, alt: socialAlt }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description,
-    images: [socialImage],
+    images: [{ url: socialImage, alt: socialAlt }],
   },
 };
 
@@ -75,7 +71,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable} ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={`${plexSans.variable} ${plexMono.variable} ${archivo.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+      </head>
       <body className="antialiased">
         {children}
       </body>

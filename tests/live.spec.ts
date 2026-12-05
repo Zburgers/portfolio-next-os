@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('live telemetry and command palette', () => {
   test('palette opens with Control+K, filters to a project, Enter opens a window', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/os');
     const dialog = page.getByRole('dialog', { name: 'Command palette' });
     await expect(async () => {
       await page.keyboard.press('Control+k');
@@ -18,7 +18,7 @@ test.describe('live telemetry and command palette', () => {
   });
 
   test('Escape closes the palette', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/os');
     const dialog = page.getByRole('dialog', { name: 'Command palette' });
     await expect(async () => {
       await page.keyboard.press('Control+k');
@@ -55,7 +55,7 @@ test.describe('live telemetry and command palette', () => {
         events: [], daily: Array.from({ length: 30 }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, '0')}`, count: i % 4 })),
       },
     }));
-    await page.goto('/');
+    await page.goto('/os');
     await expect(async () => {
       await page.keyboard.press('Control+k');
       await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible({ timeout: 1000 });

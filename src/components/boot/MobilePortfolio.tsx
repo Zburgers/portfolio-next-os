@@ -8,7 +8,10 @@ export default function MobilePortfolio() {
     window.location.replace('/');
   }, []);
   return (
-    <p style={{ padding: 24, fontFamily: 'system-ui', color: '#ede7da', background: '#0a0a09', minHeight: '100dvh' }}>
+    <p
+      className="nx"
+      style={{ padding: 24, margin: 0, fontFamily: 'var(--nx-sans)', color: 'var(--nx-fg)', background: 'var(--nx-bg)', minHeight: '100dvh' }}
+    >
       The desktop needs a bigger screen. <a href="/" style={{ textDecoration: 'underline' }}>Go to the homepage</a>.
     </p>
   );

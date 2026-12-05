@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, type CSSProperties } from 'react';
 import type { Row, Segment, TerminalLine } from '@/lib/terminal/types';
+import AsciiMoon from './AsciiMoon';
 import MatrixRain from './MatrixRain';
 import PromptBar from './PromptBar';
 
@@ -64,7 +65,9 @@ function BlockView({ line, onCommand }: { line: TerminalLine; onCommand?: (comma
     return (
       <div className={`tm-nf${block.compact ? ' is-compact' : ''}`}>
         <div className="tm-nf-art" aria-hidden="true">
-          {block.art.map((row, i) => <RowView key={i} row={row} index={i} step={14} />)}
+          {block.animated === 'moon'
+            ? <AsciiMoon />
+            : block.art.map((row, i) => <RowView key={i} row={row} index={i} step={14} />)}
         </div>
         <div className="tm-nf-info">
           {block.info.map((row, i) => <RowView key={i} row={row} index={i} onCommand={onCommand} step={20} />)}

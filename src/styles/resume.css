@@ -1,1 +1,877 @@
-/* resume.css — owned by one agent; scoped under .nx. See brand.css for tokens. */
+/* resume.css: /resume as a line-printer print-out on continuous-form paper, plus ATS-friendly print.
+   Scoped under .nx-resume. Tokens live in brand.css. */
+
+.nx-resume [hidden] {
+  display: none !important;
+}
+
+/* The sheet carries its own sprocket strips, so the page-level tractor holes step aside here. */
+.nx-resume.nx-root::before,
+.nx-resume.nx-root::after {
+  display: none;
+}
+.nx-resume {
+  background: var(--nx-bg-sunk);
+}
+
+/* ---------- sticky bar ---------- */
+.nx-resume .rs-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--nx-z-nav);
+  background: var(--nx-bg-raise);
+  border-bottom: 1px solid var(--nx-line-3);
+}
+.nx-resume .rs-bar__in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--nx-nav-h);
+  max-width: var(--nx-max);
+  margin-inline: auto;
+  padding-inline: var(--nx-gutter);
+}
+.nx-resume .rs-bar__brand {
+  display: inline-flex;
+  font-size: 0.95rem;
+  min-height: 44px;
+  align-items: center;
+}
+.nx-resume .rs-bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nx-resume .rs-bar__btn {
+  min-height: 40px;
+  padding-inline: 14px;
+  gap: 0.55em;
+}
+@media (max-width: 640px) {
+  .nx-resume .rs-bar__home span,
+  .nx-resume .rs-bar__print span {
+    display: none;
+  }
+  .nx-resume .rs-bar__home,
+  .nx-resume .rs-bar__print {
+    width: 40px;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 440px) {
+  .nx-resume .rs-bar__dl span {
+    display: none;
+  }
+  .nx-resume .rs-bar__dl {
+    width: 40px;
+    padding-inline: 0;
+  }
+  .nx-resume .rs-bar__nav {
+    gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .nx-resume .rs-bar__brand .nx-wordmark span {
+    display: none;
+  }
+}
+
+/* ---------- sheet ---------- */
+.nx-resume .rs-main {
+  padding-block: clamp(20px, 5vh, 64px) clamp(56px, 10vh, 120px);
+}
+@media (max-width: 719px) {
+  .nx-resume .rs-main {
+    padding-inline: 12px;
+  }
+}
+.nx-resume .rs-sheet {
+  --rs-pad: 18px; /* sheet inner side padding */
+  --rs-in: 18px; /* row padding; bands bleed back out by this much */
+  position: relative;
+  max-width: 920px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 56px) var(--rs-pad) clamp(32px, 5vw, 64px);
+  background: var(--nx-bg-raise);
+  border: 1px solid var(--nx-line-3);
+}
+@media (min-width: 720px) {
+  .nx-resume .rs-sheet {
+    --rs-pad: 64px;
+    --rs-in: 20px;
+  }
+  /* tractor-feed strips: holes between the sheet edge and the tear line */
+  .nx-resume .rs-sheet::before,
+  .nx-resume .rs-sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 44px;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 50% 50%, var(--nx-bg-sunk) 0 4.5px, var(--nx-line-3) 5px 5.5px, transparent 6px);
+    background-size: 44px var(--nx-band);
+    background-repeat: repeat-y;
+    background-position: 0 0.5rem;
+  }
+  .nx-resume .rs-sheet::before {
+    left: 0;
+    border-right: 1px dashed var(--nx-line-3);
+  }
+  .nx-resume .rs-sheet::after {
+    right: 0;
+    border-left: 1px dashed var(--nx-line-3);
+  }
+}
+.nx-resume .rs-sheet > * {
+  position: relative;
+}
+
+/* header */
+.nx-resume .rs-top {
+  display: grid;
+  gap: 12px;
+  padding-bottom: clamp(22px, 3.5vw, 34px);
+  border-bottom: 1px dashed var(--nx-line-3);
+  animation: rs-feed 0.36s steps(6, end) both;
+}
+.nx-resume .rs-name {
+  font-size: clamp(2.35rem, 0.9rem + 8.4vw, 5.6rem);
+  line-height: 0.92;
+  overflow-wrap: normal;
+  text-wrap: wrap;
+}
+.nx-resume .rs-title {
+  font-family: var(--nx-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nx-fg-2);
+}
+.nx-resume .rs-cursor {
+  margin-left: 0.25em;
+}
+.nx-resume .rs-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  color: var(--nx-fg-2);
+  font-size: var(--nx-step--1);
+}
+.nx-resume .rs-contact > * + *::before {
+  content: "/";
+  display: inline-block;
+  margin-inline: 0.7em;
+  color: var(--nx-fg-3);
+}
+.nx-resume .rs-contact--links {
+  font-family: var(--nx-mono);
+  font-size: 0.74rem;
+}
+.nx-resume .rs-contact a,
+.nx-resume .rs-ext {
+  overflow-wrap: anywhere;
+  transition: color var(--nx-dur-fast);
+}
+.nx-resume .rs-contact a:hover,
+.nx-resume .rs-ext:hover {
+  color: var(--nx-accent);
+}
+@media (max-width: 600px) {
+  .nx-resume .rs-contact--links {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nx-resume .rs-contact--links > * + *::before {
+    content: none;
+  }
+}
+
+/* printer line feed: paper advances in whole lines, not a float */
+@keyframes rs-feed {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nx-band));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* sections + reveals */
+.nx-resume .rs-section {
+  margin-top: clamp(28px, 4.5vw, 44px);
+  transition: opacity 0.26s steps(4, end), transform 0.26s steps(4, end);
+}
+.nx-resume [data-rv="out"] {
+  opacity: 0;
+  transform: translateY(calc(var(--nx-band) * 1.5));
+}
+.nx-resume .rs-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(14px, 2.5vw, 20px);
+}
+.nx-resume .rs-head__title {
+  color: var(--nx-fg);
+  flex: none;
+}
+.nx-resume .rs-head__rule {
+  flex: 1;
+  height: 0;
+  border-top: 1px dashed var(--nx-line-3);
+}
+.nx-resume .rs-summary {
+  font-size: var(--nx-step-1);
+  line-height: 1.45;
+  color: var(--nx-fg);
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+/* ---------- banded rows ---------- */
+.nx-resume .rs-list,
+.nx-resume .rs-extras,
+.nx-resume .rs-skills,
+.nx-resume .rs-certs {
+  display: grid;
+  margin-inline: calc(var(--rs-in) * -1);
+}
+.nx-resume .rs-list > li,
+.nx-resume .rs-extras > li,
+.nx-resume .rs-skills > li,
+.nx-resume .rs-certs > li {
+  padding: 18px var(--rs-in);
+}
+.nx-resume .rs-item--row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+/* education is a lone row, not in a band list */
+.nx-resume .rs-section > .rs-item--row {
+  padding-block: 2px;
+}
+.nx-resume .rs-item__head {
+  display: contents;
+}
+.nx-resume .rs-item--row > :not(.rs-item__head) {
+  grid-column: 1;
+}
+.nx-resume .rs-item__period,
+.nx-resume .rs-item--row .rs-links {
+  order: -1;
+  margin-bottom: 4px;
+}
+@media (min-width: 720px) {
+  .nx-resume .rs-item--row {
+    grid-template-columns: 152px minmax(0, 1fr);
+  }
+  .nx-resume .rs-item--row > :not(.rs-item__head) {
+    grid-column: 2;
+  }
+  .nx-resume .rs-item__period,
+  .nx-resume .rs-item--row .rs-links {
+    order: 0;
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin-bottom: 0;
+  }
+  .nx-resume .rs-item__title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .nx-resume .rs-item--row .rs-links {
+    flex-direction: column;
+    align-self: start;
+  }
+}
+.nx-resume .rs-item__title {
+  font-family: var(--nx-display);
+  font-weight: var(--nx-display-wght);
+  font-variation-settings: "wdth" var(--nx-display-wdth);
+  letter-spacing: -0.035em;
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.1;
+  color: var(--nx-fg);
+  text-wrap: balance;
+}
+.nx-resume .rs-item__org {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--nx-sans);
+  font-weight: 500;
+  font-variation-settings: normal;
+  font-size: var(--nx-step-0);
+  letter-spacing: 0;
+  color: var(--nx-fg-2);
+}
+.nx-resume .rs-sep {
+  display: none;
+}
+.nx-resume .rs-item__period {
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nx-fg-3);
+  padding-top: 0.35em;
+}
+.nx-resume .rs-item__meta {
+  margin-top: 8px;
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nx-fg-3);
+}
+.nx-resume .rs-bullets {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.nx-resume .rs-bullets li {
+  position: relative;
+  padding-left: 20px;
+  color: var(--nx-fg-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.nx-resume .rs-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 9px;
+  height: 1px;
+  background: var(--nx-fg-3);
+}
+.nx-resume .rs-stack {
+  margin-top: 12px;
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: var(--nx-fg-3);
+  line-height: 1.6;
+}
+.nx-resume .rs-stack--top {
+  margin-top: 6px;
+}
+.nx-resume .rs-stack__k {
+  color: var(--nx-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.nx-resume .rs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-family: var(--nx-mono);
+  font-size: 0.7rem;
+  color: var(--nx-fg-3);
+  min-width: 0;
+}
+.nx-resume .rs-sub {
+  margin-top: clamp(28px, 4vw, 40px);
+  margin-bottom: 10px;
+}
+
+/* additional projects: name column, then the line */
+.nx-resume .rs-extras {
+  margin-top: 0;
+}
+.nx-resume .rs-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+  color: var(--nx-fg-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.nx-resume .rs-extra > * {
+  grid-column: 1;
+}
+.nx-resume .rs-extra__name {
+  color: var(--nx-fg);
+  font-family: var(--nx-mono);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.nx-resume .rs-extra .rs-links {
+  margin-top: 6px;
+}
+@media (min-width: 720px) {
+  .nx-resume .rs-extra {
+    grid-template-columns: 152px minmax(0, 1fr);
+  }
+  .nx-resume .rs-extra__name {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    padding-top: 0.2em;
+  }
+  .nx-resume .rs-extra .rs-extra__line {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .nx-resume .rs-extra .rs-links {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+.nx-resume .rs-oss {
+  margin-top: 18px;
+  font-size: var(--nx-step--1);
+  color: var(--nx-fg-2);
+}
+.nx-resume .rs-oss__k {
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nx-fg);
+}
+
+/* skills: printout columns */
+.nx-resume .rs-skills > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: baseline;
+  padding-block: 12px;
+}
+@media (min-width: 720px) {
+  .nx-resume .rs-skills > li {
+    grid-template-columns: 152px minmax(0, 1fr);
+  }
+}
+.nx-resume .rs-skills__group {
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nx-fg-3);
+}
+.nx-resume .rs-skills__sep {
+  display: none;
+}
+.nx-resume .rs-skills__items {
+  color: var(--nx-fg-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* certifications */
+.nx-resume .rs-certs > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 24px;
+  padding-block: 12px;
+  color: var(--nx-fg-2);
+  font-size: 0.95rem;
+}
+@media (min-width: 720px) {
+  .nx-resume .rs-certs > li {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+}
+.nx-resume .rs-certs__name {
+  color: var(--nx-fg);
+  font-weight: 500;
+}
+.nx-resume .rs-certs__date {
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nx-fg-3);
+}
+
+/* =========================================================================
+   PRINT: ATS-friendly. Plain black on white, single column, real text,
+   static system fonts only (variable web fonts embed as Type 3 in PDFs).
+   ========================================================================= */
+@page {
+  size: A4;
+  margin: 12mm 13mm;
+}
+
+@media print {
+  html:has(.nx-root),
+  body:has(.nx-root),
+  .nx-resume {
+    background: #fff !important;
+    color: #000 !important;
+    color-scheme: light;
+  }
+  :root:root .nx-resume.nx-root {
+    --rs-pf: Arial, "Liberation Sans", Helvetica, sans-serif;
+    --nx-bg: #fff;
+    --nx-bg-raise: #fff;
+    --nx-bg-sunk: #fff;
+    --nx-bar: #fff;
+    --nx-fg: #000;
+    --nx-fg-2: #1a1a1a;
+    --nx-fg-3: #3d3d3d;
+    --nx-accent: #000;
+    --nx-line: #bbb;
+    --nx-line-2: #999;
+    --nx-line-3: #777;
+    --nx-band: 1.3em;
+    --nx-display-wdth: 100;
+    --nx-display-wght: 700;
+    /* Static system sans for print. Name, headings and body all use it. */
+    --nx-sans: var(--rs-pf);
+    --nx-display: var(--rs-pf);
+    --nx-mono: var(--rs-pf);
+    font-family: var(--rs-pf);
+    font-size: 9.5pt;
+    line-height: 1.3;
+    font-kerning: none;
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    text-rendering: auto;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .nx-resume *,
+  .nx-resume *::before,
+  .nx-resume *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    font-variation-settings: normal !important;
+  }
+  .nx-resume .rs-bar,
+  .nx-resume .rs-cursor,
+  .nx-resume [data-noprint] {
+    display: none !important;
+  }
+  .nx-resume [data-rv],
+  .nx-resume [data-rv="out"],
+  .nx-resume .rs-top {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .nx-resume .rs-main {
+    padding: 0;
+    max-width: none;
+  }
+  .nx-resume .rs-sheet {
+    max-width: none;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .nx-resume .rs-sheet::before,
+  .nx-resume .rs-sheet::after {
+    content: none;
+    display: none;
+  }
+  .nx-resume .nx-bars > :nth-child(even) {
+    background: none;
+  }
+  .nx-resume a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* header */
+  .nx-resume .rs-top {
+    gap: 2px;
+    padding-bottom: 6pt;
+    border-bottom: 0.75pt solid #000;
+  }
+  .nx-resume .rs-name {
+    font-family: var(--rs-pf);
+    font-size: 24pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.05;
+    color: #000;
+  }
+  .nx-resume .rs-name em {
+    color: #000;
+    font-style: normal;
+  }
+  .nx-resume .rs-title {
+    font-family: var(--rs-pf);
+    font-size: 10.5pt;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000;
+  }
+  .nx-resume .rs-contact {
+    font-size: 9pt;
+    color: #000;
+    gap: 0;
+  }
+  .nx-resume .rs-contact--links {
+    font-family: var(--rs-pf);
+    font-size: 9pt;
+  }
+  .nx-resume .rs-contact > * + *::before {
+    content: "·";
+    margin-inline: 0.5em;
+    color: #000;
+  }
+
+  /* section heads */
+  .nx-resume .rs-section {
+    margin-top: 7pt;
+  }
+  .nx-resume .rs-head {
+    gap: 8pt;
+    margin-bottom: 4pt;
+    break-after: avoid;
+  }
+  .nx-resume .rs-head__title {
+    font-family: var(--rs-pf);
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #000;
+  }
+  .nx-resume .rs-head__rule {
+    height: 0.5pt;
+    border-top: 0;
+    background: #777;
+  }
+  .nx-resume .rs-summary {
+    font-size: 9.6pt;
+    line-height: 1.34;
+    max-width: none;
+    color: #000;
+  }
+
+  /* items */
+  .nx-resume .rs-list,
+  .nx-resume .rs-extras,
+  .nx-resume .rs-skills,
+  .nx-resume .rs-certs {
+    margin-inline: 0;
+  }
+  .nx-resume .rs-list > li,
+  .nx-resume .rs-extras > li,
+  .nx-resume .rs-skills > li,
+  .nx-resume .rs-certs > li {
+    padding: 0;
+  }
+  .nx-resume .rs-list {
+    gap: 5pt;
+  }
+  .nx-resume .rs-item,
+  .nx-resume .rs-extra,
+  .nx-resume .rs-skills li,
+  .nx-resume .rs-certs li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .nx-resume .rs-item--row {
+    display: block;
+  }
+  .nx-resume .rs-section > .rs-item--row {
+    padding: 0;
+  }
+  .nx-resume .rs-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12pt;
+    break-after: avoid;
+  }
+  .nx-resume .rs-item__title {
+    font-family: var(--rs-pf);
+    font-size: 10.2pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.25;
+    color: #000;
+  }
+  .nx-resume .rs-item__org {
+    display: inline;
+    margin: 0;
+    font-size: inherit;
+    font-weight: 700;
+    color: #000;
+  }
+  .nx-resume .rs-sep {
+    display: inline;
+  }
+  .nx-resume .rs-item__period {
+    font-family: var(--rs-pf);
+    font-size: 9pt;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 0;
+    margin: 0;
+    color: #000;
+  }
+  .nx-resume .rs-item__meta {
+    margin-top: 0;
+    font-family: var(--rs-pf);
+    font-size: 9pt;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #333;
+  }
+  .nx-resume .rs-bullets {
+    margin-top: 2pt;
+    gap: 1.5pt;
+  }
+  .nx-resume .rs-bullets li {
+    padding-left: 10pt;
+    font-size: 9.5pt;
+    line-height: 1.3;
+    color: #000;
+  }
+  .nx-resume .rs-bullets li::before {
+    top: 0.62em;
+    left: 2pt;
+    width: 2.6pt;
+    height: 2.6pt;
+    border-radius: 50%;
+    background: #000;
+  }
+  .nx-resume .rs-stack {
+    margin-top: 2pt;
+    font-family: var(--rs-pf);
+    font-size: 8.8pt;
+    letter-spacing: 0;
+    color: #333;
+  }
+  .nx-resume .rs-stack--top {
+    margin-top: 0;
+  }
+  .nx-resume .rs-stack__k {
+    font-weight: 600;
+    color: #333;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .nx-resume .rs-links,
+  .nx-resume .rs-item--row .rs-links {
+    display: inline-flex;
+    flex-direction: row;
+    margin: 0;
+    font-family: var(--rs-pf);
+    font-size: 9pt;
+    gap: 0 8pt;
+    color: #000;
+  }
+  .nx-resume .rs-sub {
+    margin-top: 6pt;
+    margin-bottom: 3pt;
+    font-family: var(--rs-pf);
+    font-size: 9.6pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: #000;
+    break-after: avoid;
+  }
+  .nx-resume .rs-extras {
+    gap: 3pt;
+  }
+  .nx-resume .rs-extra {
+    display: block;
+    font-size: 9.5pt;
+    line-height: 1.3;
+    color: #000;
+  }
+  .nx-resume .rs-extra__name {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    font-family: var(--rs-pf);
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000;
+  }
+  .nx-resume .rs-extra .rs-links {
+    display: flex;
+    margin-top: 0;
+  }
+  .nx-resume .rs-oss {
+    margin-top: 4pt;
+    font-size: 9.5pt;
+    color: #000;
+  }
+  .nx-resume .rs-oss__k {
+    font-family: var(--rs-pf);
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000;
+  }
+
+  /* skills */
+  .nx-resume .rs-skills {
+    gap: 2pt;
+  }
+  .nx-resume .rs-skills > li {
+    display: block;
+  }
+  .nx-resume .rs-skills__group {
+    font-family: var(--rs-pf);
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000;
+  }
+  .nx-resume .rs-skills__sep {
+    display: inline;
+    font-weight: 700;
+  }
+  .nx-resume .rs-skills__items {
+    font-size: 9.5pt;
+    line-height: 1.3;
+    color: #000;
+  }
+
+  /* certifications */
+  .nx-resume .rs-certs {
+    gap: 1.5pt;
+  }
+  .nx-resume .rs-certs > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    font-size: 9.5pt;
+    color: #000;
+    gap: 0;
+  }
+  .nx-resume .rs-certs__name {
+    color: #000;
+    font-weight: 600;
+  }
+  .nx-resume .rs-certs .rs-sep {
+    white-space: pre;
+  }
+  .nx-resume .rs-certs__issuer {
+    flex: 0 1 auto;
+  }
+  .nx-resume .rs-certs__date {
+    font-family: var(--rs-pf);
+    font-size: 9pt;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000;
+    margin-left: auto;
+  }
+}

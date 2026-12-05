@@ -37,6 +37,8 @@ export interface TerminalConfig {
   initialDirectory?: string;
   welcomeLines?: TerminalLine[];
   readOnly?: boolean;
+  /** 'brand' pins the homepage palette: no global theme read/write. */
+  variant?: 'os' | 'brand';
   onOpen?: (item: string) => void;
   onExit?: () => void;
 }
@@ -86,6 +88,7 @@ export function useTerminal(config: TerminalConfig = {}): UseTerminalReturn {
     initialDirectory = '~',
     welcomeLines,
     readOnly = false,
+    variant = 'os',
     onOpen,
     onExit,
   } = config;
@@ -119,9 +122,11 @@ export function useTerminal(config: TerminalConfig = {}): UseTerminalReturn {
   callbacks.current = { onOpen, onExit };
 
   useEffect(() => {
-    const stored = readStoredTheme();
-    applyTheme(stored, false);
-    setThemeState(stored);
+    if (variant === 'os') {
+      const stored = readStoredTheme();
+      applyTheme(stored, false);
+      setThemeState(stored);
+    } else setThemeState('brand');
     return () => {
       if (typingTimer.current) clearTimeout(typingTimer.current);
       if (statusTimer.current) clearTimeout(statusTimer.current);
@@ -231,6 +236,7 @@ export function useTerminal(config: TerminalConfig = {}): UseTerminalReturn {
     }
 
     const context: CommandContext = {
+      variant,
       args,
       raw: trimmed,
       cwd: cwdRef.current,
@@ -268,7 +274,7 @@ export function useTerminal(config: TerminalConfig = {}): UseTerminalReturn {
       return;
     }
     apply(result);
-  }, [apply, changeDirectory, clearTerminal, finish, hostname, push, readOnly, setTheme, theme, username]);
+  }, [apply, changeDirectory, clearTerminal, finish, hostname, push, readOnly, setTheme, theme, username, variant]);
 
   const submit = useCallback(() => {
     executeCommand(currentInput);

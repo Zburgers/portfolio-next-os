@@ -76,6 +76,7 @@ export const contact: CommandDef = {
         row(s(padEnd('GitHub', 10), 'dim'), link(profile.githubUrl, profile.githubUrl)),
         row(s(padEnd('LinkedIn', 10), 'dim'), link(profile.linkedinUrl, profile.linkedinUrl)),
         row(s(padEnd('X', 10), 'dim'), link(profile.xUrl, profile.xUrl)),
+        row(s(padEnd('Blog', 10), 'dim'), link(profile.blogUrl, profile.blogUrl)),
         row(s(padEnd('Resume', 10), 'dim'), cmd('open resume')),
       ])],
     };
@@ -110,5 +111,38 @@ export const whoami: CommandDef = {
   summary: 'Who you are talking to',
   run(ctx) {
     return { lines: [rows([row(s(ctx.user, 'accent', { bold: true }), dim(`  ${profile.title} · ${profile.location}`))])] };
+  },
+};
+
+export const blog: CommandDef = {
+  name: 'blog',
+  group: 'Profile',
+  summary: 'Writing: engineering notes and build logs',
+  run(ctx) {
+    ctx.open('blog');
+    return {
+      lines: [rows([
+        section('Blog'), row(''),
+        row(s('→ ', 'accent'), link(profile.blogUrl, profile.blogUrl, 'accent')),
+        row(dim('Opening in a new tab. Pop-up blocked? Click the link.')),
+      ])],
+      status: 'success',
+    };
+  },
+};
+
+export const skills: CommandDef = {
+  name: 'skills',
+  aliases: ['stack'],
+  group: 'Profile',
+  summary: 'Skills, grouped as on the résumé',
+  run() {
+    const out: Row[] = [section('Skills'), row('')];
+    for (const group of profile.skills) {
+      out.push(row(s(group.group, 'accent', { bold: true })));
+      for (const line of wrap(group.items.join(' · '), 88)) out.push(row('  ', line));
+      out.push(row(''));
+    }
+    return { lines: [rows(out)] };
   },
 };

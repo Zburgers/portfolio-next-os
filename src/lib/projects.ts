@@ -62,7 +62,7 @@ export const projects: Project[] = [
   {
     name: 'FlashRL',
     description:
-      'A deterministic reinforcement-learning benchmark with exact frame budgets, resumable runs and held-out evaluation — five seeds, 500 episodes, mean score 301.90 vs 126.18 random.',
+      'A deterministic reinforcement-learning benchmark with exact frame budgets, resumable runs and held-out evaluation: five seeds, 500 episodes, mean score 301.90 vs 126.18 random.',
     techStack: ['Python', 'PyTorch', 'DQN', 'Gymnasium'],
     githubUrl: 'https://github.com/Zburgers/FlashRL',
     category: 'Research · Reinforcement learning',
@@ -104,7 +104,7 @@ export const projects: Project[] = [
   {
     name: 'OpenIQ',
     description:
-      'An open, reproducible research program for psychometrically grounded cognitive assessment — IRT-scored, uncertainty reported, and never inflated into a fake “IQ”.',
+      'An open, reproducible research program for psychometrically grounded cognitive assessment. IRT-scored, uncertainty reported, and never inflated into a fake “IQ”.',
     techStack: ['R', 'IRT', 'Psychometrics', 'Reproducible research'],
     githubUrl: 'https://github.com/Zburgers/OpenIQ',
     category: 'Research · Psychometrics',
@@ -114,7 +114,7 @@ export const projects: Project[] = [
   {
     name: 'native-term-paste-ssh',
     description:
-      'Paste a Windows clipboard image straight into an AI CLI running on a remote SSH server with one hotkey — the image lands in the server’s /tmp and the path is pasted for you.',
+      'Paste a Windows clipboard image straight into an AI CLI running on a remote SSH server with one hotkey. The image lands in the server’s /tmp and the path is pasted for you.',
     techStack: ['PowerShell', 'OpenSSH', 'Windows'],
     githubUrl: 'https://github.com/Zburgers/native-term-paste-ssh',
     category: 'Tooling · Developer experience',
@@ -144,7 +144,7 @@ export const projects: Project[] = [
   {
     name: 'Flappy Commit',
     description:
-      'A small playable arcade game — “Midnight Arcade” — that lives in my GitHub profile repository and runs on GitHub Pages.',
+      'A small playable arcade game, “Midnight Arcade”, that lives in my GitHub profile repository and runs on GitHub Pages.',
     techStack: ['JavaScript', 'HTML', 'GitHub Pages'],
     githubUrl: 'https://github.com/Zburgers/Zburgers',
     liveUrl: 'https://zburgers.github.io/Zburgers/',

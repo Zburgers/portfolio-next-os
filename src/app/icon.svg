@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>naki</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #09100d; }
+      .bar { fill: #0d1a13; }
+      .star { fill: #f76046; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" fill="#f4f8f5"/>
+  <rect class="bar" y="11" width="32" height="10" fill="#dcf2e4"/>
+  <path class="star" fill="#c21a13" transform="translate(2 2) scale(1.166667)" d="M14.65 0.5C14.17 6.94 16.1 11 20.8 12C15.64 13 11.83 17.06 9.35 23.5C9.83 17.06 7.9 13 3.2 12C8.36 11 12.17 6.94 14.65 0.5Z"/>
+</svg>

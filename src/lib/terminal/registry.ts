@@ -6,8 +6,8 @@ import { fun } from './commands/fun';
 import { git } from './commands/gitlog';
 import { htop } from './commands/monitor';
 import { neofetch } from './commands/neofetch';
-import { certs, contact, now, projectsCmd, stats, upstream, whoami } from './commands/profile';
-import { clear, date, echo, exit, history, hostname, open, OPEN_TARGETS, uname, uptime } from './commands/system';
+import { blog, certs, contact, now, projectsCmd, skills, stats, upstream, whoami } from './commands/profile';
+import { clear, date, echo, exit, history, hostname, open, OPEN_TARGETS, startx, uname, uptime } from './commands/system';
 import { TERMINAL_THEMES } from './themes';
 import type { CommandDef, CommandGroup, Row } from './types';
 
@@ -73,9 +73,9 @@ const man: CommandDef = {
 };
 
 export const COMMANDS: CommandDef[] = [
-  neofetch, git, dnf, htop, stats, now, upstream, certs, contact, projectsCmd, open, whoami,
+  neofetch, git, dnf, htop, stats, now, upstream, certs, contact, projectsCmd, skills, blog, open, whoami,
   ls, cd, pwd, tree, cat,
-  help, man, clear, echo, date, hostname, uname, uptime, history, exit,
+  help, man, clear, echo, date, hostname, uname, uptime, history, exit, startx,
   ...fun,
 ];
 

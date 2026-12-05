@@ -1,5 +1,6 @@
 /* Homepage composition. Owned by the story agent after scaffolding.
-   Chapter order is the information architecture — change it only with the orchestrator. */
+   Chapter order is the information architecture — change it only with the orchestrator.
+   Hero → About → Work → Experience → Open source → Signal → Terminal → Contact (footer). */
 import Hero from './Hero';
 import Nav from './Nav';
 import Manifesto from './Manifesto';
@@ -20,7 +21,7 @@ export default function HomePage() {
         Skip to content
       </a>
       <Nav />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Manifesto />
         <WorkRail />
@@ -31,7 +32,6 @@ export default function HomePage() {
       </main>
       <Contact />
       <HomePalette />
-      <div className="nx-grain" aria-hidden="true" />
     </div>
   );
 }

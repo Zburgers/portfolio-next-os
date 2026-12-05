@@ -17,6 +17,7 @@ export function openTarget(item: string, openWindow: OpenWindow) {
     return;
   }
   const urls: Record<string, string> = {
+    blog: profile.blogUrl,
     resume: profile.resumeUrl,
     contact: `mailto:${profile.email}`,
     github: profile.githubUrl,

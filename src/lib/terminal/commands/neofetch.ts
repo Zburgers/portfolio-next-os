@@ -1,4 +1,5 @@
 import { profile } from '@/lib/profile';
+import { siteHost, siteUrl } from '@/lib/site';
 import { projects } from '@/lib/projects';
 import { logoArt } from '../art';
 import { formatElapsed, row, s } from '../fmt';
@@ -8,7 +9,7 @@ let nowCursor = 0;
 
 const key = (label: string): Segment => ({ text: label.padEnd(14), tone: 'accent', bold: true });
 
-export function buildNeofetch(user: string, host: string, short: boolean): Row[] {
+export function buildNeofetch(user: string, host: string, short: boolean, brand = false): Row[] {
   const nav = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { deviceMemory?: number });
   const width = typeof window === 'undefined' ? 0 : window.innerWidth;
   const height = typeof window === 'undefined' ? 0 : window.innerHeight;
@@ -22,8 +23,8 @@ export function buildNeofetch(user: string, host: string, short: boolean): Row[]
   const rowsAll: Row[] = [
     row(s(user, 'accent', { bold: true }), s('@', 'dim'), s(host, 'accent', { bold: true })),
     row(s('─'.repeat(title.length), 'dim')),
-    row(key('OS'), 'Next OS · Fedora 42 based'),
-    row(key('Host'), s('portfolio-next-os.vercel.app', 'cyan', { href: 'https://portfolio-next-os.vercel.app' })),
+    row(key('OS'), brand ? 'Next OS · Fedora 42 based (run startx)' : 'Next OS · Fedora 42 based'),
+    row(key('Host'), s(siteHost, 'cyan', { href: siteUrl })),
     row(key('Kernel'), 'Next.js 15.5 / React 19'),
     row(key('Uptime'), formatElapsed(uptime)),
     row(key('Packages'), `${projects.length} projects (dnf)`),
@@ -60,12 +61,13 @@ export const neofetch: CommandDef = {
   details: ['Prints the Next OS summary: the machine on the left side of the screen, the engineer on the right.', 'Uptime, resolution, CPU threads and memory are read live from your browser.'],
   run(ctx) {
     const short = ctx.args.includes('--short') || ctx.args.includes('-s');
-    const info = buildNeofetch(ctx.user, ctx.host, short);
+    const brand = ctx.variant === 'brand';
+    const info = buildNeofetch(ctx.user, ctx.host, short, brand);
     return {
       lines: [{
         type: 'output',
         content: info.map((r) => r.map((seg) => seg.text).join('')).join('\n'),
-        block: { kind: 'neofetch', art: logoArt(), info, compact: short },
+        block: { kind: 'neofetch', art: brand ? [] : logoArt(), info, compact: short, animated: brand ? 'moon' : undefined },
       }],
     };
   },

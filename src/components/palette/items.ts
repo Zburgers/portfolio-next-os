@@ -64,8 +64,9 @@ export function buildItems(): PaletteItem[] {
     { id: 'link:x', group: 'Links', label: 'X', hint: 'Open link', keywords: 'twitter', command: { kind: 'external', url: profile.xUrl } },
     { id: 'link:email', group: 'Links', label: 'Email', hint: profile.email, keywords: 'contact mail', command: { kind: 'external', url: `mailto:${profile.email}` } },
     { id: 'action:theme', group: 'Actions', label: 'Toggle theme', hint: 'Light / dark', keywords: 'dark light appearance', command: { kind: 'theme' } },
-    { id: 'action:work', group: 'Actions', label: 'Open /work', hint: 'Go to page', keywords: 'case studies page', command: { kind: 'navigate', url: '/work' } },
-    { id: 'action:boot', group: 'Actions', label: 'Replay boot sequence', hint: 'Go to /?mode=os', keywords: 'restart reboot', command: { kind: 'navigate', url: '/?mode=os' } },
+    { id: 'action:home', group: 'Actions', label: 'Go to homepage', hint: 'Go to /', keywords: 'home landing brand', command: { kind: 'navigate', url: '/' } },
+    { id: 'action:work', group: 'Actions', label: 'Selected work (homepage)', hint: 'Go to /#work', keywords: 'case studies work page', command: { kind: 'navigate', url: '/#work' } },
+    { id: 'action:boot', group: 'Actions', label: 'Replay boot sequence', hint: 'Go to /os?mode=os', keywords: 'restart reboot', command: { kind: 'navigate', url: '/os?mode=os' } },
   );
   return items;
 }

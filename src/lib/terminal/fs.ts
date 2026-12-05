@@ -117,6 +117,7 @@ export function readFile(path: string): Row[] | undefined {
       row(s('LinkedIn  ', 'dim'), link(profile.linkedinUrl, profile.linkedinUrl)),
       row(s('X         ', 'dim'), link(profile.xUrl, profile.xUrl)),
       row(s('Email     ', 'dim'), link(profile.email, `mailto:${profile.email}`)),
+      row(s('Blog      ', 'dim'), link(profile.blogUrl, profile.blogUrl)),
       row(s('Resume    ', 'dim'), cmd('open resume', 'open resume')),
     ];
   }

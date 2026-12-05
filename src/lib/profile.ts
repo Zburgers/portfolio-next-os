@@ -4,7 +4,7 @@ export const profile = {
   title: 'Full-Stack, Systems & AI Engineer',
   location: 'Delhi NCR, India',
   summary:
-    'I ship backend systems, local-first software, and applied AI tools — then test what happens when production gets weird.',
+    'I ship backend systems, local-first software, and applied AI tools. Then I test what happens when production gets weird.',
   focus: ['Backend & reliability', 'Local-first systems', 'Reproducible AI'],
   capabilities: [
     { area: 'Backend', tools: 'FastAPI · Node.js · PostgreSQL · Redis · Celery · Convex' },
@@ -33,12 +33,12 @@ export const profile = {
       role: 'Professional Consultant',
       organization: 'Seven Oceans Holdings',
       type: 'Freelance · Remote',
-      period: 'Oct 2026 — Present',
+      period: 'Oct 2026 – Present',
       summary:
         'Migrating legacy PHP internal applications to React and Express while preserving established business workflows.',
       highlights: [
         'Migrating legacy PHP internal applications to React and Express while preserving established business workflows.',
-        'Refining internal interfaces and workflows from direct user feedback — layout, navigation and interaction.',
+        'Refining internal interfaces and workflows from direct user feedback: layout, navigation and interaction.',
       ],
       stack: ['React', 'Express', 'TypeScript', 'PHP'],
     },
@@ -46,7 +46,7 @@ export const profile = {
       role: 'Backend and Systems Engineer',
       organization: 'Analytics Depot',
       type: 'Freelance · Remote, New York',
-      period: 'Apr 2026 — Present',
+      period: 'Apr 2026 – Present',
       summary:
         'Backend, reliability and AI-analytics work across Analytics Depot and Social Guap: sandbox workers, tenant isolation, document ingestion and creator analytics.',
       highlights: [
@@ -63,7 +63,7 @@ export const profile = {
       role: 'Software Engineering Intern',
       organization: 'Seven Oceans Holdings',
       type: 'Remote, Singapore',
-      period: 'Jan 2026 — May 2026',
+      period: 'Jan 2026 – May 2026',
       summary:
         'Built and deployed a React/TypeScript + FastAPI/PostgreSQL support CRM for voyage operations, replacing legacy ticket workflows.',
       highlights: [
@@ -76,7 +76,7 @@ export const profile = {
       role: 'Professional Consultant',
       organization: 'SUPR India',
       type: 'Freelance · Remote, Delhi',
-      period: 'Dec 2025 — Mar 2026',
+      period: 'Dec 2025 – Mar 2026',
       summary:
         'Built a KPI dashboard with daily ETL across Google Ads, GA4, Meta Ads and Shopify for a women’s protein e-commerce brand.',
       highlights: [
@@ -89,7 +89,7 @@ export const profile = {
       role: 'Open Source Contributor and Maintainer',
       organization: 'GitHub',
       type: 'Upstream work and public projects',
-      period: '2025 — Present',
+      period: '2025 – Present',
       summary:
         'Pull requests and issue work across OpenSRE, Pulse Analytics, REA, T3 Code, OpenCode and the Cursor and Codex model catalog.',
       highlights: [
@@ -110,7 +110,7 @@ export const profile = {
   resumeProjects: [
     {
       name: 'Homelab',
-      title: 'Razor Crest — Self-Hosted Infrastructure',
+      title: 'Razor Crest: Self-Hosted Infrastructure',
       stack: ['Linux', 'Docker', 'Coolify', 'GitHub Actions', 'Go', 'MCP'],
       highlights: [
         'Built a bare-metal Linux platform for production websites, databases and automation services using Docker, self-hosted CI runners and custom-domain routing, consolidating hosting and deployment on one server.',
@@ -119,7 +119,7 @@ export const profile = {
     },
     {
       name: 'SandLabX',
-      title: 'SandLabX — Browser-Based Network Lab Platform',
+      title: 'SandLabX: Browser-Based Network Lab Platform',
       stack: ['Next.js', 'React Flow', 'Node.js', 'QEMU/KVM', 'PostgreSQL', 'Apache Guacamole'],
       highlights: [
         'Built repeatable virtual network labs with QCOW2 copy-on-write disks, visual topology editing and browser VNC/serial consoles, so users can create, start and reset isolated lab environments.',
@@ -128,7 +128,7 @@ export const profile = {
     },
     {
       name: 'VibeVoice',
-      title: 'VibeVoice — Private Desktop Speech Transcription',
+      title: 'VibeVoice: Private Desktop Speech Transcription',
       stack: ['Rust', 'Tauri', 'TypeScript', 'whisper.cpp', 'GitHub Actions'],
       highlights: [
         'Built on-device dictation with whisper.cpp and focused-application text insertion; shipped native installers for Windows, Linux and macOS without sending recorded audio to a transcription service.',
@@ -137,7 +137,7 @@ export const profile = {
     },
     {
       name: 'FlashRL',
-      title: 'FlashRL — Reproducible Reinforcement Learning Benchmark',
+      title: 'FlashRL: Reproducible Reinforcement Learning Benchmark',
       stack: ['Python', 'PyTorch', 'Gymnasium', 'Dueling Double DQN'],
       highlights: [
         'Built a deterministic simulator benchmark with exact frame budgets, resumable experiments and held-out evaluation; trained five seeds for 120,000 frames each and evaluated 500 episodes.',
@@ -187,8 +187,8 @@ export const profile = {
   now: [
     'Migrating legacy PHP apps to React + Express for Seven Oceans',
     'Shipping backend + reliability work at Analytics Depot',
-    'Building Crip Wallet — bounded financial authority for AI agents',
-    'Running OpenIQ — reproducible, open psychometrics research',
+    'Building Crip Wallet: bounded financial authority for AI agents',
+    'Running OpenIQ: reproducible, open psychometrics research',
     'Keeping Razor Crest, my bare-metal homelab, up 24/7',
     'Writing field notes at blog.builtbynaki.tech',
   ],

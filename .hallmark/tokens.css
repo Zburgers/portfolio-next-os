@@ -1,0 +1,27 @@
+/* Hallmark token snapshot · theme: custom "Line Printer Almanac" (2026-12-06)
+ * Source of truth is src/styles/brand.css; this file is a read-only record. */
+:root {
+  --nx-bg: oklch(97.6% 0.006 155);       /* continuous-form paper */
+  --nx-bg-raise: oklch(99.2% 0.003 155);
+  --nx-bg-sunk: oklch(94.6% 0.01 155);
+  --nx-bar: oklch(94.2% 0.03 158);       /* green-bar band */
+  --nx-bar-2: oklch(90.5% 0.045 158);
+  --nx-hole: oklch(89% 0.012 155);       /* sprocket hole */
+  --nx-fg: oklch(21% 0.025 262);         /* blue-black ribbon */
+  --nx-fg-2: oklch(37% 0.022 262);
+  --nx-fg-3: oklch(49% 0.016 262);
+  --nx-accent: oklch(52% 0.2 29);        /* vermilion ribbon, the only accent */
+  --nx-accent-2: oklch(45% 0.18 28);
+  --nx-green: oklch(48% 0.12 152);       /* status only */
+  --nx-display-wdth: 118;
+  --nx-display-wght: 720;
+  --nx-radius: 0px;
+  --nx-band: 1.5rem;
+}
+:root[data-nx-theme="night"] {
+  --nx-bg: oklch(16.5% 0.012 165);
+  --nx-bar: oklch(20.4% 0.024 160);
+  --nx-fg: oklch(93% 0.012 150);
+  --nx-accent: oklch(68% 0.19 32);
+  --nx-green: oklch(76% 0.13 150);
+}

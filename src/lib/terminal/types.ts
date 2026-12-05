@@ -26,7 +26,7 @@ export type Row = Segment[];
 
 export type RichBlock =
   | { kind: 'rows'; rows: Row[]; nowrap?: boolean }
-  | { kind: 'neofetch'; art: Row[]; info: Row[]; compact?: boolean }
+  | { kind: 'neofetch'; art: Row[]; info: Row[]; compact?: boolean; animated?: 'moon' }
   | { kind: 'matrix' };
 
 export interface PromptInfo {
@@ -61,6 +61,8 @@ export interface CommandResult {
 }
 
 export interface CommandContext {
+  /** 'brand' = the embedded homepage terminal; 'os' = the desktop terminal. */
+  variant: 'os' | 'brand';
   args: string[];
   raw: string;
   cwd: string;

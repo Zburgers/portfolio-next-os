@@ -1,1 +1,317 @@
-/* home-terminal.css — owned by one agent; scoped under .nx. See brand.css for tokens. */
+/* Terminal chapter: a teletype printing onto green-bar paper (paper mode),
+   a calm carbon sheet (night run). Brand palette pinned over the shared .tm-* system.
+   Every colour is a --nx-* token; the --tm-* variables are re-mapped below. */
+
+.nx .hterm {
+  position: relative;
+  max-width: 1120px;
+  min-width: 0;
+}
+
+/* ---------- window: a square sheet with a hairline frame ---------- */
+.nx .hterm-win {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--nx-fg);
+  border-radius: 0;
+  background: var(--nx-bg-raise);
+}
+.nx .hterm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--nx-fg);
+  background: var(--nx-bg-sunk);
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.nx .hterm-tty {
+  flex: none;
+  color: var(--nx-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+.nx .hterm-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nx-fg-3);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .hterm-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ---------- brand palette: --tm-* mapped to tokens, readable on paper and carbon ---------- */
+.nx .tm-brand {
+  --tm-bg: var(--nx-bg-raise);
+  --tm-fg: var(--nx-fg);
+  --tm-accent: var(--nx-accent);
+  --tm-font: var(--nx-mono);
+  /* one accent: red family for red/yellow, green for green, ink tints for the rest */
+  --tm-c0: var(--nx-fg);
+  --tm-c1: var(--nx-red);
+  --tm-c2: var(--nx-green);
+  --tm-c3: color-mix(in oklch, var(--nx-accent-2) 70%, var(--nx-fg));
+  --tm-c4: color-mix(in oklch, var(--nx-fg) 78%, var(--nx-bg-raise));
+  --tm-c5: color-mix(in oklch, var(--nx-fg) 88%, var(--nx-bg-raise));
+  --tm-c6: color-mix(in oklch, var(--nx-fg) 82%, var(--nx-bg-raise));
+  --tm-c7: var(--nx-fg-2);
+  --tm-c8: var(--nx-fg-3);
+  --tm-c9: var(--nx-red);
+  --tm-c10: var(--nx-green);
+  --tm-c11: color-mix(in oklch, var(--nx-accent-2) 70%, var(--nx-fg));
+  --tm-c12: color-mix(in oklch, var(--nx-fg) 78%, var(--nx-bg-raise));
+  --tm-c13: color-mix(in oklch, var(--nx-fg) 88%, var(--nx-bg-raise));
+  --tm-c14: color-mix(in oklch, var(--nx-fg) 82%, var(--nx-bg-raise));
+  --tm-c15: var(--nx-fg);
+  background: transparent;
+  color: var(--nx-fg);
+  font: 400 12.5px/20px var(--nx-mono);
+  font-style: normal;
+}
+.nx .tm-brand .tm-pl:first-child {
+  border-radius: 0;
+}
+.nx .tm-brand .tm-pl-user {
+  background: var(--nx-fg);
+  color: var(--nx-on-ink);
+}
+.nx .tm-brand .tm-pl-cwd {
+  background: color-mix(in oklch, var(--nx-fg) 14%, var(--nx-bg-raise));
+  color: var(--nx-fg);
+}
+.nx .tm-brand .tm-pl-git {
+  background: color-mix(in oklch, var(--nx-green) 22%, var(--nx-bg-raise));
+  color: var(--nx-green);
+}
+.nx .tm-brand .tm-pl-arrow {
+  color: var(--nx-accent);
+}
+.nx .tm-brand .tm-t-dim {
+  color: var(--nx-fg-3);
+}
+.nx .tm-brand .tm-t-orange {
+  color: var(--nx-accent);
+}
+.nx .tm-brand .tm-i {
+  font-style: normal;
+}
+.nx .tm-brand .tm-cmd {
+  color: var(--nx-fg);
+}
+.nx .tm-brand .tm-ghost {
+  color: var(--nx-fg-3);
+}
+.nx .tm-brand .tm-matrix {
+  border-radius: 0;
+}
+/* lines feed in like a line printer: a stepped wipe, no float */
+.nx .tm-brand .tm-stream {
+  animation: hterm-feed 160ms steps(4, end) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hterm-feed {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* paper: green-bar banding behind the lines (three printed lines per band) */
+.nx .hterm-scroll {
+  max-height: clamp(300px, 58vh, 580px);
+  min-height: 300px;
+  padding: 14px 20px 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nx-line-3) transparent;
+  background-color: var(--nx-bg-raise);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 60px,
+    var(--nx-bar) 60px,
+    var(--nx-bar) 120px
+  );
+  background-attachment: local;
+  background-position: 0 14px;
+  overflow-wrap: anywhere;
+}
+.nx .hterm-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+/* night run: no bars, a calm sheet of carbon */
+:root[data-nx-theme="night"] .nx .hterm-scroll {
+  background-image: none;
+  background-color: var(--nx-bg-sunk);
+}
+:root[data-nx-theme="night"] .nx .hterm-bar {
+  border-bottom-color: var(--nx-line-3);
+  background: var(--nx-bg-raise);
+}
+:root[data-nx-theme="night"] .nx .hterm-win {
+  border-color: var(--nx-line-3);
+}
+:root[data-nx-theme="night"] .nx .tm-brand {
+  --tm-bg: var(--nx-bg-sunk);
+}
+
+/* ---------- ascii moon (neofetch logo): ink, no glow ---------- */
+.nx .tm-moon {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+}
+.nx .tm-moon pre {
+  margin: 0;
+  font: 500 10px/1 var(--nx-mono);
+  letter-spacing: 0;
+  white-space: pre;
+}
+.nx .tm-moon-limb {
+  color: var(--nx-fg-3);
+}
+.nx .tm-moon-lit {
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--nx-accent);
+  text-shadow: none;
+}
+.nx .tm-moon-cap {
+  margin-top: 9px;
+  color: var(--nx-fg-3);
+  font: 500 0.66rem/1 var(--nx-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nx .tm-brand .tm-nf {
+  gap: 36px;
+  padding: 10px 0 8px;
+  min-width: 0;
+}
+.nx .tm-brand .tm-nf-art {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* ---------- chips + hint ---------- */
+.nx .hterm-chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.nx .hterm-chips__label {
+  margin-right: 6px;
+}
+.nx .hterm-chip {
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--nx-dur-fast), background var(--nx-dur-fast), border-color var(--nx-dur-fast);
+}
+.nx .hterm-chip:hover,
+.nx .hterm-chip:focus-visible {
+  border-color: var(--nx-fg);
+  background: var(--nx-fg);
+  color: var(--nx-on-ink);
+}
+.nx .hterm-chip:active {
+  transform: translateY(1px);
+}
+.nx .hterm-hint {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 16px;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+.nx .hterm-hint code {
+  color: var(--nx-fg-2);
+  font-family: var(--nx-mono);
+}
+.nx .hterm-hint__sep {
+  color: var(--nx-line-3);
+}
+
+/* ---------- narrow ---------- */
+@container (max-width: 600px) {
+  .nx .tm-brand .tm-nf-info .tm-row {
+    padding-left: 14ch;
+    text-indent: -14ch;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+}
+@container (max-width: 480px) {
+  .nx .tm-brand .tm-inputline {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .nx .tm-brand .tm-inputline .tm-prompt {
+    margin-right: 0;
+  }
+  .nx .tm-brand .tm-inputline .tm-field {
+    flex: 1 1 100%;
+  }
+  .nx .tm-brand .tm-pl-git {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nx .hterm-bar {
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .nx .hterm-scroll {
+    min-height: 260px;
+    padding: 12px 14px 14px;
+  }
+  .nx .tm-brand {
+    font-size: 11.5px;
+  }
+  .nx .tm-moon pre {
+    font-size: 9px;
+  }
+}
+@media (pointer: coarse) {
+  .nx .hterm-chip {
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx .tm-brand .tm-stream {
+    animation: none;
+  }
+}
+
+/* the block cursor is the focus indicator; no ring around the hidden input */
+.nx .tm-brand .tm-input:focus-visible {
+  outline: 0;
+}
