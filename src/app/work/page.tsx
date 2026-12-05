@@ -1,5 +1,6 @@
-import MobilePortfolio from '@/components/boot/MobilePortfolio';
+import { redirect } from 'next/navigation';
 
-export default function WorkPage() {
-  return <MobilePortfolio />;
+/** /work was the old recruiter fast path; the homepage is that now. */
+export default function WorkRedirect() {
+  redirect('/#work');
 }

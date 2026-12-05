@@ -1,0 +1,371 @@
+/* ==========================================================================
+   built by naki ✦ — brand system
+   Scope: everything inside `.nx` (the homepage at /, and /resume).
+   The /os desktop easter egg keeps its own tokens in globals.css.
+   Owner: orchestrator. Agents READ these tokens; add surface styles in
+   their own file (home-hero.css, home-story.css, home-sections.css,
+   home-terminal.css, resume.css) and never edit this file.
+   ========================================================================== */
+
+/* Undo the desktop-OS page chrome (globals.css) on brand pages. */
+html:has(.nx-root) {
+  background: #0a0a09;
+  height: auto;
+  color-scheme: dark;
+}
+body:has(.nx-root) {
+  overflow: visible;
+  overflow-x: clip;
+  background: #0a0a09;
+  min-height: 100dvh;
+  user-select: text;
+  transition: none;
+}
+body:has(.nx-root)::before,
+body:has(.nx-root)::after {
+  content: none;
+  display: none;
+}
+
+.nx {
+  color-scheme: dark;
+
+  /* ink */
+  --nx-bg: #0a0a09;
+  --nx-bg-raise: #11110f;
+  --nx-bg-sunk: #060605;
+  --nx-surface: #151513;
+  --nx-line: rgba(237, 231, 218, 0.08);
+  --nx-line-2: rgba(237, 231, 218, 0.16);
+  --nx-line-3: rgba(237, 231, 218, 0.28);
+
+  /* text (all pass WCAG AA on --nx-bg) */
+  --nx-fg: #ede7da; /* bone */
+  --nx-fg-2: #b3ada1;
+  --nx-fg-3: #8a847a;
+
+  /* signal: amber phosphor is THE brand colour. Use it sparingly — one
+     accent per view. Cyan only means "live/online". Green/red only in diffs. */
+  --nx-amber: #ffb224;
+  --nx-amber-2: #ffcf7a;
+  --nx-amber-dim: rgba(255, 178, 36, 0.12);
+  --nx-amber-line: rgba(255, 178, 36, 0.35);
+  --nx-cyan: #7fe7dc;
+  --nx-green: #8ee28a;
+  --nx-red: #ff7a6b;
+
+  /* type */
+  --nx-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nx-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --nx-serif: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --nx-step--2: 0.7rem;
+  --nx-step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
+  --nx-step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --nx-step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --nx-step-2: clamp(1.7rem, 1.35rem + 1.5vw, 2.75rem);
+  --nx-step-3: clamp(2.4rem, 1.7rem + 3.2vw, 4.75rem);
+  --nx-step-4: clamp(3.2rem, 2rem + 6.4vw, 9rem);
+
+  /* space & layout */
+  --nx-gutter: clamp(20px, 4.5vw, 64px);
+  --nx-max: 1440px;
+  --nx-nav-h: 64px;
+  --nx-section-y: clamp(96px, 16vh, 200px);
+  --nx-radius: 14px;
+  --nx-radius-sm: 8px;
+
+  /* motion: one easing family across the whole brand */
+  --nx-ease: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out: entrances, reveals */
+  --nx-ease-io: cubic-bezier(0.65, 0, 0.35, 1); /* in-out: state changes */
+  --nx-dur: 700ms;
+  --nx-dur-fast: 240ms;
+
+  /* z-index scale */
+  --nx-z-content: 1;
+  --nx-z-sticky: 20;
+  --nx-z-nav: 50;
+  --nx-z-overlay: 80;
+  --nx-z-palette: 100;
+
+  position: relative;
+  background: var(--nx-bg);
+  color: var(--nx-fg);
+  font-family: var(--nx-sans);
+  font-size: var(--nx-step-0);
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.nx ::selection {
+  background: var(--nx-amber);
+  color: var(--nx-bg);
+}
+.nx a {
+  color: inherit;
+  text-decoration: none;
+}
+.nx :focus-visible {
+  outline: 2px solid var(--nx-amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.nx h1,
+.nx h2,
+.nx h3,
+.nx h4,
+.nx p,
+.nx ul,
+.nx ol,
+.nx li,
+.nx figure {
+  margin: 0;
+  padding: 0;
+}
+.nx ul,
+.nx ol {
+  list-style: none;
+}
+.nx img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---------- layout primitives ---------- */
+.nx-wrap {
+  width: 100%;
+  max-width: var(--nx-max);
+  margin-inline: auto;
+  padding-inline: var(--nx-gutter);
+}
+.nx-section {
+  position: relative;
+  padding-block: var(--nx-section-y);
+  scroll-margin-top: var(--nx-nav-h);
+}
+.nx-rule {
+  height: 1px;
+  background: var(--nx-line);
+  border: 0;
+}
+
+/* ---------- type primitives ---------- */
+.nx-label {
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nx-fg-3);
+}
+.nx-signal {
+  color: var(--nx-amber);
+}
+.nx-mono {
+  font-family: var(--nx-mono);
+}
+.nx-display {
+  font-family: var(--nx-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  color: var(--nx-fg);
+  text-wrap: balance;
+}
+.nx-display em {
+  font-style: italic;
+  color: var(--nx-amber);
+}
+.nx-lede {
+  color: var(--nx-fg-2);
+  font-size: var(--nx-step-1);
+  line-height: 1.45;
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.nx-body {
+  color: var(--nx-fg-2);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.nx-link {
+  color: var(--nx-fg);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--nx-dur-fast) var(--nx-ease), color var(--nx-dur-fast);
+}
+.nx-link:hover {
+  color: var(--nx-amber);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+.nx-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- section head (shared by every chapter) ---------- */
+.nx-head {
+  display: grid;
+  gap: 20px;
+  margin-bottom: clamp(40px, 7vh, 88px);
+}
+.nx-head__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nx-head__index {
+  color: var(--nx-amber);
+}
+.nx-head__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--nx-line-2);
+}
+.nx-head__title {
+  font-size: var(--nx-step-3);
+  max-width: 16ch;
+}
+.nx-head__kicker {
+  color: var(--nx-fg-2);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+/* ---------- controls ---------- */
+.nx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--nx-line-2);
+  background: transparent;
+  color: var(--nx-fg);
+  font-family: var(--nx-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--nx-dur-fast) var(--nx-ease), color var(--nx-dur-fast), border-color var(--nx-dur-fast),
+    transform var(--nx-dur-fast) var(--nx-ease);
+}
+.nx-btn:hover {
+  border-color: var(--nx-line-3);
+  background: rgba(237, 231, 218, 0.04);
+}
+.nx-btn:active {
+  transform: translateY(1px);
+}
+.nx-btn--primary {
+  background: var(--nx-amber);
+  border-color: var(--nx-amber);
+  color: var(--nx-bg);
+}
+.nx-btn--primary:hover {
+  background: var(--nx-amber-2);
+  border-color: var(--nx-amber-2);
+}
+.nx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--nx-line-2);
+  font-family: var(--nx-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--nx-fg-2);
+  white-space: nowrap;
+}
+.nx-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.4em;
+  border-radius: 5px;
+  border: 1px solid var(--nx-line-2);
+  border-bottom-width: 2px;
+  font-family: var(--nx-mono);
+  font-size: 0.68rem;
+  color: var(--nx-fg-2);
+}
+.nx-live {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nx-cyan);
+  flex: none;
+}
+.nx-live::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--nx-cyan);
+  opacity: 0;
+  animation: nx-live 2.4s var(--nx-ease) infinite;
+}
+@keyframes nx-live {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- wordmark ---------- */
+.nx-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--nx-mono);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--nx-fg);
+}
+.nx-wordmark svg {
+  color: var(--nx-amber);
+}
+
+/* ---------- film grain (one fixed layer, rendered by HomePage) ---------- */
+.nx-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--nx-z-overlay);
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx *,
+  .nx *::before,
+  .nx *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

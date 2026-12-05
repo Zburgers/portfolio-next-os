@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Window as WindowType, useDesktop } from '@/context/DesktopContext';
 import AppContent from './AppContent';
 
@@ -15,7 +15,7 @@ export default function Window({ window: windowData }: WindowProps) {
   const { closeWindow, focusWindow, updateWindow, activeWindowId } = useDesktop();
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
+  const reduceMotion = useReducedMotion();
   const windowRef = useRef<HTMLDivElement>(null);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const resizeStartRef = useRef({ width: 0, height: 0, startX: 0, startY: 0 });
@@ -93,10 +93,8 @@ export default function Window({ window: windowData }: WindowProps) {
     focusWindow(windowData.id);
   };
 
-  const handleClose = () => {
-    setIsClosing(true);
-    window.setTimeout(() => closeWindow(windowData.id), 160);
-  };
+  // Exit animation is handled by AnimatePresence in Desktop.tsx.
+  const handleClose = () => closeWindow(windowData.id);
 
   const handleMaximize = () => {
     if (windowData.maximized) {
@@ -137,6 +135,31 @@ export default function Window({ window: windowData }: WindowProps) {
 
   if (windowData.minimized) return null;
 
+  // Spring open from the launch origin (dock / desktop icon), or from slightly below when unknown.
+  const origin = windowData.origin;
+  const variants: Variants = reduceMotion
+    ? { enter: { opacity: 0 }, open: { opacity: 1, transition: { duration: 0.01 } }, exit: { opacity: 0, transition: { duration: 0.01 } } }
+    : {
+        enter: origin
+          ? {
+              opacity: 0,
+              scaleX: 0.22,
+              scaleY: 0.1,
+              x: origin.x - (windowData.x + windowData.width / 2),
+              y: origin.y - (windowData.y + windowData.height / 2),
+            }
+          : { opacity: 0, scale: 0.94, y: 28 },
+        open: {
+          opacity: 1, scale: 1, scaleX: 1, scaleY: 1, x: 0, y: 0,
+          transition: {
+            type: 'spring', stiffness: 260, damping: 28, mass: 0.9,
+            opacity: { duration: 0.16, ease: 'easeOut' },
+            scaleY: { type: 'spring', stiffness: 220, damping: 28, mass: 0.9 },
+          },
+        },
+        exit: { opacity: 0, scale: 0.94, y: 10, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } },
+      };
+
   return (
     <motion.div
       ref={windowRef}
@@ -144,9 +167,10 @@ export default function Window({ window: windowData }: WindowProps) {
       aria-label={windowData.title}
       aria-modal={false}
       tabIndex={-1}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: isClosing ? 0 : 1, y: isClosing ? 6 : 0 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 32, duration: 0.18 }}
+      variants={variants}
+      initial="enter"
+      animate="open"
+      exit="exit"
       className={['window-shell', isActive ? 'window-shell-active' : ''].join(' ')}
       style={{ left: windowData.x, top: windowData.y, width: windowData.width, height: windowData.height, zIndex: windowData.zIndex }}
       onPointerDown={() => focusWindow(windowData.id)}

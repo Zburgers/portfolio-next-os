@@ -62,7 +62,7 @@ export const projects: Project[] = [
   {
     name: 'FlashRL',
     description:
-      'A deterministic Chrome Dino reinforcement-learning benchmark with multi-seed evaluation, resumable runs, and policy replay.',
+      'A deterministic reinforcement-learning benchmark with exact frame budgets, resumable runs and held-out evaluation — five seeds, 500 episodes, mean score 301.90 vs 126.18 random.',
     techStack: ['Python', 'PyTorch', 'DQN', 'Gymnasium'],
     githubUrl: 'https://github.com/Zburgers/FlashRL',
     category: 'Research · Reinforcement learning',
@@ -87,7 +87,7 @@ export const projects: Project[] = [
       'A consent-first couples health app with revocable sharing permissions and timezone-aware health tracking.',
     techStack: ['Next.js', 'TypeScript', 'Convex', 'Clerk'],
     githubUrl: 'https://github.com/Zburgers/cb-connect',
-    liveUrl: 'https://cb.nakshatraneuratech.dev',
+    liveUrl: 'https://cb.builtbynaki.tech',
     category: 'Product · Privacy',
     image: '/projects/cb-connect-live.png',
     imageAlt: 'CB Connect public landing page with a sample daily rhythm card',
@@ -130,12 +130,25 @@ export const projects: Project[] = [
     category: 'Games · Modding',
     year: '2026',
     status: 'shipped',
+    image: '/projects/better-anvils.png',
+    imageAlt: 'Minecraft anvil screen showing an enchantment cost of 100 levels for a diamond sword',
+    imageSource: 'REPOSITORY SNAPSHOT',
   },
   {
     name: 'Homelab',
     description:
-      'A 24/7 bare-metal Linux platform for self-hosted services, isolated workloads, storage, and automated deployments.',
-    techStack: ['Linux', 'Docker', 'Coolify', 'Tailscale'],
+      'Razor Crest: a 24/7 bare-metal Linux platform hosting production sites, databases and automation, with self-hosted CI runners, custom-domain routing and RazorCtl, a private MCP endpoint for bounded lifecycle actions.',
+    techStack: ['Linux', 'Docker', 'Coolify', 'GitHub Actions', 'Go', 'MCP'],
     category: 'Infrastructure · Self-hosted',
+  },
+  {
+    name: 'Flappy Commit',
+    description:
+      'A small playable arcade game — “Midnight Arcade” — that lives in my GitHub profile repository and runs on GitHub Pages.',
+    techStack: ['JavaScript', 'HTML', 'GitHub Pages'],
+    githubUrl: 'https://github.com/Zburgers/Zburgers',
+    liveUrl: 'https://zburgers.github.io/Zburgers/',
+    category: 'Games · Browser',
+    status: 'shipped',
   },
 ];

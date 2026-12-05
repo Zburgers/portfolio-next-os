@@ -1,5 +1,6 @@
 'use client';
 
+import { resolveOrigin } from '@/components/system/motion/launchRegistry';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, ReactNode } from 'react';
 
 export interface Window {
@@ -13,6 +14,8 @@ export interface Window {
   zIndex: number;
   minimized: boolean;
   maximized: boolean;
+  /** Viewport point the window was launched from (dock icon, desktop icon); used for the open animation. */
+  origin?: { x: number; y: number } | null;
   payload?: any;
 }
 
@@ -29,7 +32,7 @@ interface DesktopState {
 }
 
 type DesktopAction = 
-  | { type: 'OPEN_WINDOW'; appType: string; title: string; payload?: any; viewportWidth: number; viewportHeight: number }
+  | { type: 'OPEN_WINDOW'; appType: string; title: string; payload?: any; viewportWidth: number; viewportHeight: number; leftInset: number; origin: { x: number; y: number } | null }
   | { type: 'CLOSE_WINDOW'; id: number }
   | { type: 'FOCUS_WINDOW'; id: number }
   | { type: 'UPDATE_WINDOW'; id: number; updates: Partial<Window> }
@@ -102,22 +105,24 @@ function desktopReducer(state: DesktopState, action: DesktopAction): DesktopStat
 
       const topBarHeight = 44;
       const dockSpace = action.appType === 'welcome' ? 24 : 96;
-      const width = Math.max(0, Math.min(920, action.viewportWidth - 32));
+      const minX = Math.max(16, action.leftInset);
+      const width = Math.max(0, Math.min(920, action.viewportWidth - minX - 16));
       const height = Math.max(0, Math.min(620, action.viewportHeight - topBarHeight - dockSpace));
       const cascade = ((state.nextId - 1) % 6) * 22;
-      const maxX = Math.max(16, action.viewportWidth - width - 16);
+      const maxX = Math.max(minX, action.viewportWidth - width - 16);
       const maxY = Math.max(topBarHeight + 8, action.viewportHeight - height - dockSpace);
       const newWindow: Window = {
         id: state.nextId,
         type: action.appType,
         title: action.title,
-        x: Math.min(Math.max(16, (action.viewportWidth - width) / 2 + cascade), maxX),
+        x: Math.round(Math.min(Math.max(minX, minX + (action.viewportWidth - minX - width) / 2 + cascade), maxX)),
         y: Math.min(topBarHeight + 10 + cascade, maxY),
         width,
         height,
         zIndex: maxZ + 1,
         minimized: false,
         maximized: false,
+        origin: action.origin,
         payload: action.payload,
       };
 
@@ -225,6 +230,8 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(desktopReducer, initialState);
 
   const openWindow = useCallback((appType: string, title: string, payload?: any) => {
+    // The desktop publishes the width of its icon rail so new windows never cover the icons.
+    const leftInset = Number.parseInt(getComputedStyle(document.documentElement).getPropertyValue('--desktop-rail'), 10) || 0;
     dispatch({
       type: 'OPEN_WINDOW',
       appType,
@@ -232,6 +239,8 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
       payload,
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      leftInset,
+      origin: resolveOrigin(appType),
     });
   }, []);
 

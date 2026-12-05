@@ -1,48 +1,46 @@
 'use client';
 
-import { useCallback, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpRight, FileText, Github, Linkedin, Mail, Sparkles } from 'lucide-react';
 import { useDesktop } from '@/context/DesktopContext';
 import { useSystemBoot } from '@/context/SystemBootContext';
 import ReactiveTux from '@/components/Agents/ReactiveTux';
 import TerminalOutput from '@/components/Terminal/TerminalOutput';
+import TerminalPromptLine from '@/components/Terminal/TerminalInput';
 import { useTerminal } from '@/hooks/useTerminal';
 import { profile } from '@/lib/profile';
+import { openTarget } from '@/lib/terminal/open';
 
-const welcomeLines = [
-  { type: 'output' as const, content: 'nakshatra@next-os:~/profile' },
-  { type: 'success' as const, content: 'Type `help` or choose a shortcut.' },
-  { type: 'output' as const, content: '' },
-];
+const shortcuts = ['help', 'neofetch', 'projects', 'cat experience.md', 'open resume'];
 
 export default function WelcomeBootstrapper() {
   const { openWindow } = useDesktop();
   const { skipWelcome, setSkipWelcome } = useSystemBoot();
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>();
   const tuxRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const greeted = useRef(false);
 
-  const handleOpen = useCallback((item: string) => {
-    if (item === 'projects' || item === 'work') {
-      openWindow('portfolio', 'Selected work', { initialTab: 'work' });
-      return;
-    }
-
-    const urls: Record<string, string> = {
-      resume: profile.resumeUrl,
-      contact: `mailto:${profile.email}`,
-      github: profile.githubUrl,
-      linkedin: profile.linkedinUrl,
-      x: profile.xUrl,
-    };
-    const url = urls[item];
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
-  }, [openWindow]);
+  const handleOpen = useCallback((item: string) => openTarget(item, openWindow), [openWindow]);
 
   const terminal = useTerminal({
     initialDirectory: '~/profile',
-    welcomeLines,
     onOpen: handleOpen,
   });
+  const { executeCommand } = terminal;
+
+  // First open: a compact neofetch so the shell never starts empty.
+  useEffect(() => {
+    if (greeted.current) return;
+    greeted.current = true;
+    executeCommand('neofetch --short', { silent: true });
+  }, [executeCommand]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [terminal.lines, terminal.secretLabel]);
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     const bounds = tuxRef.current?.getBoundingClientRect();
@@ -51,15 +49,14 @@ export default function WelcomeBootstrapper() {
   };
 
   const runShortcut = (command: string) => {
-    terminal.executeCommand(command);
+    executeCommand(command);
     terminal.setCurrentInput('');
+    inputRef.current?.focus({ preventScroll: true });
   };
-
-  const shortcuts = ['help', 'projects', 'cat experience.md', 'open resume'];
 
   return (
     <main
-      className="welcome-shell"
+      className="welcome-shell tm-root"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setMousePos(undefined)}
     >
@@ -72,36 +69,41 @@ export default function WelcomeBootstrapper() {
         <div className="welcome-console-body">
           <div className="welcome-main">
             <p className="welcome-eyebrow"><span className="welcome-prompt-mark">~/</span> SYSTEMS ENGINEERING <span>·</span> DELHI NCR</p>
-            <h1>Build the parts<br />that <em>keep working.</em></h1>
+            <h1>Build the parts{' '}<br />that <em>keep working.</em></h1>
             <p className="welcome-summary">{profile.summary}</p>
             <div className="welcome-current-role">
               <span className="welcome-live-dot" aria-hidden="true" />
               <div><span>NOW</span><strong>{profile.experience[0].role}</strong><small>{profile.experience[0].organization} · {profile.experience[0].period}</small></div>
             </div>
 
-            <div className="welcome-terminal-output" aria-live="polite" aria-label="Terminal output">
-              <TerminalOutput lines={terminal.lines} autoScroll />
+            <div className="welcome-term">
+              <div
+                ref={scrollRef}
+                className="welcome-term-scroll"
+                onClick={(event) => {
+                  if (!(event.target as HTMLElement).closest('a, button') && !window.getSelection()?.toString()) {
+                    inputRef.current?.focus({ preventScroll: true });
+                  }
+                }}
+              >
+                <div className="welcome-terminal-output" aria-live="polite" aria-label="Terminal output">
+                  <TerminalOutput lines={terminal.lines} autoScroll={false} onCommand={runShortcut} />
+                </div>
+                <TerminalPromptLine
+                  prompt={terminal.promptInfo}
+                  value={terminal.currentInput}
+                  onChange={terminal.setCurrentInput}
+                  onKeyDown={terminal.handleKeyDown}
+                  onSubmit={terminal.submit}
+                  suggestion={terminal.getSuggestion(terminal.currentInput)}
+                  secretLabel={terminal.secretLabel}
+                  ariaLabel="Enter a profile terminal command"
+                  id="profile-command"
+                  inputRef={inputRef}
+                  disabled={terminal.isTyping}
+                />
+              </div>
             </div>
-            <form
-              className="welcome-terminal-input"
-              onSubmit={(event) => {
-                event.preventDefault();
-                terminal.executeCommand(terminal.currentInput);
-                terminal.setCurrentInput('');
-              }}
-            >
-              <label htmlFor="profile-command"><span>nakshatra@next-os</span>:<span>{terminal.currentDirectory}</span>$</label>
-              <input
-                id="profile-command"
-                value={terminal.currentInput}
-                onChange={(event) => terminal.setCurrentInput(event.target.value)}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                aria-label="Enter a profile terminal command"
-              />
-              <span className="welcome-terminal-cursor" aria-hidden="true">↵</span>
-            </form>
 
             <div className="welcome-shortcuts" aria-label="Terminal shortcuts">
               {shortcuts.map((command) => (
