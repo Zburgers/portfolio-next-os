@@ -9,6 +9,9 @@ export interface Project {
   imageAlt?: string;
   imageSource?: string;
   featured?: boolean;
+  /** Year the project started or last shipped meaningfully. */
+  year?: string;
+  status?: 'active' | 'shipped' | 'research' | 'experimental';
 }
 
 export const projects: Project[] = [
@@ -32,6 +35,17 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Zburgers/agent-os',
     category: 'Systems · Agent operations',
     featured: true,
+  },
+  {
+    name: 'Crip Wallet',
+    description:
+      'An open-source control plane for AI-operated wallets: owners define what an agent may do, how much it may spend, when a human must approve, and prove what actually executed.',
+    techStack: ['TypeScript', 'PostgreSQL', 'Solidity', 'Anvil'],
+    githubUrl: 'https://github.com/Zburgers/crip-wallet',
+    category: 'Systems · Agent finance',
+    featured: true,
+    year: '2026',
+    status: 'active',
   },
   {
     name: 'VibeVoice',
@@ -86,6 +100,36 @@ export const projects: Project[] = [
     techStack: ['Next.js', 'IndexedDB', 'Apple Shortcuts'],
     githubUrl: 'https://github.com/Zburgers/dayframe',
     category: 'Product · Personal data',
+  },
+  {
+    name: 'OpenIQ',
+    description:
+      'An open, reproducible research program for psychometrically grounded cognitive assessment — IRT-scored, uncertainty reported, and never inflated into a fake “IQ”.',
+    techStack: ['R', 'IRT', 'Psychometrics', 'Reproducible research'],
+    githubUrl: 'https://github.com/Zburgers/OpenIQ',
+    category: 'Research · Psychometrics',
+    year: '2026',
+    status: 'research',
+  },
+  {
+    name: 'native-term-paste-ssh',
+    description:
+      'Paste a Windows clipboard image straight into an AI CLI running on a remote SSH server with one hotkey — the image lands in the server’s /tmp and the path is pasted for you.',
+    techStack: ['PowerShell', 'OpenSSH', 'Windows'],
+    githubUrl: 'https://github.com/Zburgers/native-term-paste-ssh',
+    category: 'Tooling · Developer experience',
+    year: '2026',
+    status: 'shipped',
+  },
+  {
+    name: 'Better Anvils',
+    description:
+      'A Fabric mod for Minecraft 26.2 that lowers XP cost for valid vanilla anvil work and lets high-cost results through, with a server-authoritative config screen.',
+    techStack: ['Java', 'Fabric', 'Minecraft 26.2'],
+    githubUrl: 'https://github.com/Zburgers/better-anvils',
+    category: 'Games · Modding',
+    year: '2026',
+    status: 'shipped',
   },
   {
     name: 'Homelab',

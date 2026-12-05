@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { profile } from "@/lib/profile";
 import "./globals.css";
+import "@/styles/terminal.css";
+import "@/styles/motion.css";
+import "@/styles/work.css";
+import "@/styles/monitor.css";
+import "@/styles/palette.css";
 
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",

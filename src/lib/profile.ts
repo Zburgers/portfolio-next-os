@@ -47,7 +47,43 @@ export const profile = {
       type: 'Public projects and upstream work',
       period: '2025 — Present',
       summary:
-        'Landed five merged upstream pull requests across Tracer Cloud/OpenSRE and Pulse, alongside public projects and production engineering.',
+        'Merged upstream pull requests into Tracer Cloud/OpenSRE, Pulse, and REA — from file-sync telemetry and Snowflake evidence to Apple plist decoding.',
     },
   ],
+  /** Public numbers, re-checked against GitHub on 2026-12-05. */
+  stats: [
+    { label: 'GitHub contributions in 2026', value: '4,900+' },
+    { label: 'Merged upstream PRs', value: '8+' },
+    { label: 'Public repositories', value: '80+' },
+    { label: 'Homelab uptime target', value: '24/7' },
+  ],
+  /** Merged, public pull requests to projects outside Zburgers/*. */
+  upstream: [
+    { repo: 'morluto/rea', number: 2161, title: 'fix(apple): preflight XML plist nesting before keyed archive decoding', merged: '2026-10-12', url: 'https://github.com/morluto/rea/pull/2161' },
+    { repo: 'Tracer-Cloud/opensre', number: 5646, title: 'feat(snowflake): make query history citeable evidence', merged: '2026-08-24', url: 'https://github.com/Tracer-Cloud/opensre/pull/5646' },
+    { repo: 'Tracer-Cloud/opensre', number: 5644, title: 'refactor(session-goal): rename continuation prompt helper', merged: '2026-08-24', url: 'https://github.com/Tracer-Cloud/opensre/pull/5644' },
+    { repo: 'Tracer-Cloud/opensre', number: 4569, title: 'Report bytes transferred alongside file counts in SyncReport', merged: '2026-07-30', url: 'https://github.com/Tracer-Cloud/opensre/pull/4569' },
+    { repo: 'Tracer-Cloud/opensre', number: 4501, title: 'refactor(vercel): use HTTPStatus in client', merged: '2026-07-29', url: 'https://github.com/Tracer-Cloud/opensre/pull/4501' },
+    { repo: 'Tracer-Cloud/opensre', number: 4500, title: 'refactor(aws): use HTTPStatus in Lambda client', merged: '2026-07-29', url: 'https://github.com/Tracer-Cloud/opensre/pull/4500' },
+    { repo: 'Tracer-Cloud/opensre', number: 4493, title: 'refactor(codex): use HTTPStatus in OAuth flow', merged: '2026-07-29', url: 'https://github.com/Tracer-Cloud/opensre/pull/4493' },
+  ],
+  certifications: [
+    { name: 'Elements of AI: Introduction to AI', issuer: 'University of Helsinki', date: 'Feb 2026' },
+    { name: 'OpenAPI Fundamentals (LFEL1011)', issuer: 'The Linux Foundation', date: 'Jan 2026' },
+    { name: '5-Day AI Agents Intensive', issuer: 'Google × Kaggle', date: 'Dec 2025' },
+    { name: 'Prompt Design in Vertex AI', issuer: 'Google', date: 'Dec 2025' },
+    { name: 'Machine Learning with Python', issuer: 'freeCodeCamp', date: 'Dec 2025' },
+    { name: 'PyTorch and Deep Learning for Decision Makers (LFS116)', issuer: 'The Linux Foundation', date: 'Dec 2025' },
+  ],
+  /** Short, true, present-tense lines for "now" surfaces (neofetch, status bars, hero tickers). */
+  now: [
+    'Shipping backend + reliability work at Analytics Depot',
+    'Building Crip Wallet — bounded financial authority for AI agents',
+    'Running OpenIQ — reproducible, open psychometrics research',
+    'Keeping a bare-metal homelab up 24/7',
+  ],
+  languages: ['Python', 'TypeScript', 'Rust', 'Java', 'C/C++', 'SQL'],
+  shell: 'zsh',
+  editor: 'neovim + VS Code',
+  distro: 'Fedora Linux',
 } as const;

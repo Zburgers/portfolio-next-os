@@ -9,6 +9,7 @@ import TopBar from '@/components/system/TopBar';
 import Dock from '@/components/system/Dock';
 import Window from '@/components/system/Window';
 import DesktopIcon from '@/components/system/DesktopIcon';
+import CommandPalette from '@/components/system/CommandPalette';
 import { desktopApps, type DesktopApp } from '@/lib/desktop-apps';
 
 const IconComponents = {
@@ -204,6 +205,7 @@ export default function Desktop() {
 
       <TopBar />
       <Dock />
+      <CommandPalette />
 
       {windows.map(window => (
         <Window key={window.id} window={window} />
